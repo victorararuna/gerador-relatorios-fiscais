@@ -130,7 +130,7 @@ CONTA_PAGA = "622130400"
 CONTAS_LIQUIDACAO = ("622130300", "622130400", "622130700")
 CONTA_PREVISAO = "5211"          # 5.2.1.1 — previsão atualizada da receita
 CONTA_DOTACAO = "5221"           # 5.2.2.1 — dotação atualizada da despesa
-CONTA_RECEITA = "6212"           # 6.2.1.2 — receita realizada
+CONTA_RECEITA = ("6212", "62139")  # 6.2.1.2 + 6.2.1.3.9 — receita realizada líquida de restituições/deduções
 CONTA_DESPESA = "62213"          # 6.2.2.1.3 — execução da despesa
 
 #: naturezas de despesa de benefícios (3.1.90.01/91/92 e 3.1.90.03)
@@ -204,6 +204,9 @@ RECEITA: Tuple[Tuple[str, int, str], ...] = (
     ("ContribuicaoSobreARemuneracaoDosPensionistas", 1803, "mil_pensionista"),
     ("OutrasContribuicoesMilitares", 1803, "mil_outras"),
     ("TotalDasContribucoesDosMilirares", 1803, "total"),
+
+    ("ContribuicoesDosServidoresBeneficiosMantidosPeloTesouro", 1804, "seg"),
+    ("TotalDasReceitasBeneficiosMantidosPeloTesouro", 1804, "total"),
 )
 
 #: (cod_conta, bloco, chave) — despesa. A chave é resolvida em `_despesa`.
@@ -238,6 +241,10 @@ DESPESA: Tuple[Tuple[str, int, str], ...] = (
     ("DespesasMilitaresOutrasDespesas", 1803, "outras"),
     ("TotalDasDespesasComInativosEPensionistasMilirares", 1803, "total"),
     ("ResultadoAssociadoAInativosEPensionistasMilirares", 1803, "resultado"),
+
+    ("PensoesBeneficiosMantidosPeloTesouro", 1804, "pens"),
+    ("TotalDasDespesasBeneficiosMantidosPeloTesouro", 1804, "total"),
+    ("ResultadoDosBeneficiosMantidosPeloTesouro", 1804, "resultado"),
 )
 
 #: linhas que não saem da matriz: (cod_conta, bloco, coluna)
@@ -390,6 +397,8 @@ def _casa_regra(regra: dict, r) -> bool:
         return False
     if "sub" in regra and r.subfuncao not in regra["sub"]:
         return False
+    if "mod_excluidas" in regra and (r.nd or "")[2:4] in regra["mod_excluidas"]:
+        return False
     return True
 
 
@@ -425,9 +434,9 @@ def _receita(prev, real, fr: str) -> Dict[str, Dict[str, float]]:
             d[grupo] += valor
             if vinculo:
                 d[f"{grupo}_{vinculo}"] += valor
-        # "Outras" é o resíduo do bloco: o que não é contribuição nem
-        # receita patrimonial. Assim nenhuma natureza nova fica de fora.
-        d["outras"] = d["total"] - d["seg"] - d["pat"] - d["patrimonial"]
+        # "Outras" é o resíduo corrente do bloco: correntes menos contribuições
+        # e receita patrimonial (não deve incluir receitas de capital).
+        d["outras"] = d["correntes"] - d["seg"] - d["pat"] - d["patrimonial"]
         d["demais"] = d["outras"] - d["compensacao"]
         d["amortizacao"] = sum(v for nr, v in _recorte(fonte, fr).items()
                                if nr[:2] in ("23", "83"))
@@ -450,9 +459,9 @@ def _despesa_beneficios(fonte, fr: str,
         if _fora(nd, nd_excluidas):
             continue
         d["total"] += valor
-        if nd[:6] in nd_apos:
+        if any(nd.startswith(p) for p in nd_apos):
             d["apos"] += valor
-        elif nd[:6] in nd_pens:
+        elif any(nd.startswith(p) for p in nd_pens):
             d["pens"] += valor
         elif nd[:6] in ND_COMPENSACAO:
             d["compensacao"] += valor
@@ -552,7 +561,11 @@ def celulas(raiz: str, ano: int, bimestre: int, **kwargs) -> Dict[_CHAVE, float]
     calibracao = _carregar_calibracao(kwargs.get("calibracao"))
     if isinstance(publicado, str):
         publicado = ler_publicado(publicado)
-    tesouro = kwargs.get("tesouro_no_reparticao", TESOURO_NO_REPARTICAO)
+    tesouro = kwargs.get(
+        "tesouro_no_reparticao",
+        calibracao.get("tesouro_no_reparticao", TESOURO_NO_REPARTICAO)
+        if calibracao else TESOURO_NO_REPARTICAO,
+    )
     ac = Acervo(raiz)
     if not 1 <= bimestre <= 6:
         raise ValueError(f"bimestre deve estar entre 1 e 6: {bimestre}")
@@ -633,8 +646,11 @@ def celulas(raiz: str, ano: int, bimestre: int, **kwargs) -> Dict[_CHAVE, float]
             cel[(conta, coluna, bloco)] = arredondado
 
     # ---- receita (sempre por fonte de recursos)
-    receitas = {fr: _receita(prev, real, fr) for fr in FONTES}
-    for fr in FONTES:
+    fontes_apurar = FONTES + tuple(
+        f for f in FONTES_PUBLICADO if int(f) in blocos_cfg
+    )
+    receitas = {fr: _receita(prev, real, fr) for fr in fontes_apurar}
+    for fr in fontes_apurar:
         bloco = int(fr)
         for conta, b, chave in RECEITA:
             if b != bloco:
@@ -657,7 +673,7 @@ def celulas(raiz: str, ano: int, bimestre: int, **kwargs) -> Dict[_CHAVE, float]
         # a calibração já diz, regra a regra, de onde vem cada bloco
         extras = ()
 
-    for fr in FONTES:
+    for fr in fontes_apurar:
         bloco = int(fr)
         cfg = blocos_cfg.get(bloco, {})
         # receita do bloco: por fonte (padrão) ou a fonte dita na calibração

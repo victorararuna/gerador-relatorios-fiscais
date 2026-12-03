@@ -70,7 +70,7 @@ def apurar(ano: int, mes: int) -> dict:
         for r in ac.ler(a, m, classe=6, tipo_valor="period_change"):
             conta = r.conta or ""
             nr = r.nr or ""
-            if conta.startswith("6212") and nr.startswith("1"):
+            if (conta.startswith("6212") or (conta.startswith("6213") and conta not in (CONTA_FUNDEB, CONTA_TRANSF))) and nr.startswith("1"):
                 receita += r.liquido
                 # as tres naturezas abaixo estao DENTRO da receita e tambem sao
                 # deduzidas: entram em I e saem em II

@@ -174,7 +174,8 @@ def _despesa(raiz, ano, meses):
 
 
 def celulas(raiz: str, ano: int, bimestre: int,
-            subcategorias: dict | None = None) -> dict:
+            subcategorias: dict | None = None,
+            incluir_reserva_no_total: bool = False) -> dict:
     """Celulas do Anexo 1.
 
     `subcategorias` e o mapa NR -> rotulo da subcategoria da receita. Se None,
@@ -183,6 +184,8 @@ def celulas(raiz: str, ano: int, bimestre: int,
     Naturais" e NR 172 para "Transferencias dos Estados"). O mapa pode repetir
     o mesmo rotulo: a ocorrencia (0, 1, ...) segue a ordem de emissao do mapa,
     o que cobre os rotulos que o publicado repete em blocos diferentes.
+    `incluir_reserva_no_total`: quando True, inclui ND 99 (Reserva de
+    Contingência) nos totais (VIII), (X) e (XII), como no RREO do RN 2026.
     """
     from rreo_gerador import meses_do_bimestre
     mapa = SUBCATEGORIAS if subcategorias is None else subcategorias
@@ -280,10 +283,17 @@ def celulas(raiz: str, ano: int, bimestre: int,
             put(nome, SALDO_I, da - l, occ)
             put(nome, P_ATE, p, occ)
 
-    # deficit = despesa empenhada total - receita arrecadada (quando positiva)
-    despesa_total = sum(desp.get((p, m), {}).get("e", 0.0)
-                        for p in GRUPOS for m in {k[1] for k in desp if k[0] == p})
-    put(ROT_DEFICIT, ATE, max(0.0, despesa_total - cel.get((R_TOTAL, ATE, 0), 0.0)))
+    # deficit/superavit: do 1o ao 5o bimestre compara receita realizada com
+    # despesa liquidada (e paga); no 6o bimestre, com a empenhada.
+    desp_emp_tot = sum(desp.get((p, m), {}).get("e", 0.0)
+                       for p in GRUPOS for m in {k[1] for k in desp if k[0] == p})
+    desp_liq_tot = sum(desp.get((p, m), {}).get("l", 0.0)
+                       for p in GRUPOS for m in {k[1] for k in desp if k[0] == p})
+    desp_pag_tot = sum(desp.get((p, m), {}).get("p", 0.0)
+                       for p in GRUPOS for m in {k[1] for k in desp if k[0] == p})
+    rec_ate_tot = cel.get((R_TOTAL, ATE, 0), 0.0)
+    desp_ref_def = desp_emp_tot if bimestre == 6 else desp_liq_tot
+    put(ROT_DEFICIT, ATE, max(0.0, desp_ref_def - rec_ate_tot))
 
     # ---- agregados de despesa por bloco
     COLS_D = (D_INI, D_ATU, E_BIM, E_ATE, SALDO_G, L_BIM, L_ATE, SALDO_I, P_ATE)
@@ -297,12 +307,12 @@ def celulas(raiz: str, ano: int, bimestre: int,
         for col in COLS_D:
             put("DESPESAS CORRENTES", col, soma_cols(corr, col), occ)
             put("DESPESAS DE CAPITAL", col, soma_cols(cap, col), occ)
-    # VIII (exceto) e IX (intra) — incluem TODA a despesa MENOS a reserva de
-    # contingencia (ND 99), que o Siconfi reporta em linha propria.
-    todos_nd = {k[0] for k in desp} - {"99"}
+    # VIII (exceto) e IX (intra) — incluem toda a despesa; a reserva de
+    # contingencia (ND 99) entra quando `incluir_reserva_no_total=True`.
+    todos_nd = {k[0] for k in desp} if incluir_reserva_no_total else ({k[0] for k in desp} - {"99"})
     dot_all = defaultdict(float)
     for (tipo, pref, modal), v in dot.items():
-        if pref == "99":          # reserva de contingencia: linha propria
+        if not incluir_reserva_no_total and pref == "99":
             continue
         dot_all[(tipo, modal)] += v
 
@@ -341,8 +351,18 @@ def celulas(raiz: str, ano: int, bimestre: int,
     rec_total = cel.get((R_TOTAL, ATE, 0), 0.0)
     deficit = cel.get((ROT_DEFICIT, ATE, 0), 0.0)
     put("TOTAL COM DÉFICIT (VII) = (V + VI)", ATE, rec_total + deficit)
-    put("TOTAL COM SUPERÁVIT (XIV) = (XII + XIII)", ATE,
-        cel.get(("TOTAL DAS DESPESAS (XII) = (X + XI)", E_ATE, 0), 0.0))
+    sup_liq = max(0.0, rec_total - desp_liq_tot) if bimestre < 6 else max(0.0, rec_total - desp_emp_tot)
+    sup_pag = max(0.0, rec_total - desp_pag_tot)
+    put("SUPERÁVIT (XIII)", L_ATE, sup_liq)
+    put("SUPERÁVIT (XIII)", P_ATE, sup_pag)
+    for col in COLS_D:
+        v_xii = cel.get(("TOTAL DAS DESPESAS (XII) = (X + XI)", col, 0), 0.0)
+        if col == L_ATE:
+            put("TOTAL COM SUPERÁVIT (XIV) = (XII + XIII)", col, v_xii + sup_liq)
+        elif col == P_ATE:
+            put("TOTAL COM SUPERÁVIT (XIV) = (XII + XIII)", col, v_xii + sup_pag)
+        else:
+            put("TOTAL COM SUPERÁVIT (XIV) = (XII + XIII)", col, v_xii)
 
     # ---- linhas residuais: demais correntes (0) e reserva de contingencia (ND 99)
     for occ, filtro in ((0, exceto), (1, intra)):
@@ -362,7 +382,12 @@ def celulas(raiz: str, ano: int, bimestre: int,
                 v = sum(desp.get(("99", m), {}).get(campo, 0.0)
                         for m in {k[1] for k in desp if k[0] == "99"} if filtro(m))
             else:
-                v = 0.0
+                campo = "e" if col == SALDO_G else "l"
+                da_99 = sum(val for (t, p, m), val in dot.items()
+                            if t == "atu" and p == "99" and filtro(m))
+                ex_99 = sum(desp.get(("99", m), {}).get(campo, 0.0)
+                            for m in {k[1] for k in desp if k[0] == "99"} if filtro(m))
+                v = da_99 - ex_99
             put("RESERVA DE CONTINGÊNCIA", col, v, occ)
     return cel
 

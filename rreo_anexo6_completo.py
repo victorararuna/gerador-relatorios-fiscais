@@ -428,7 +428,7 @@ del _cod
 DIR_MAPEAMENTOS = os.path.join(RAIZ, "dados", "mapeamentos")
 
 #: cod IBGE -> UF (só os entes calibrados; os demais seguem sem calibração)
-UF_POR_COD = {"27": "AL"}
+UF_POR_COD = {"24": "RN", "27": "AL"}
 
 #: ``al_msc`` / ``rr_msc`` -> UF
 _RE_RAIZ = re.compile(r"(?:^|[\\/])([a-z]{2})_msc(?:[\\/]|$)", re.I)
@@ -696,7 +696,7 @@ def celulas(raiz: str, ano: int, bimestre: int, *,
     lc61 = tot(exc, "17115301")
     fundeb = tot(exc, *_pref("fundeb", ("17515001", "17155301")))
     financeiras = tot(exc, "16410101")
-    demais_correntes = tot(exc, "19") + tot(exc, "16")
+    demais_correntes = tot(exc, *_pref("demais_correntes", ("19", "16")))
 
     definir("ReceitasCorrentesExcetoFontesRPPS", REC_A, corr_exc)
     definir("RREO6ReceitasTributarias", REC_A, impostos)
@@ -731,7 +731,7 @@ def celulas(raiz: str, ano: int, bimestre: int, *,
     alienacao = tot(exc, "22")
     alienacao_invest = tot(exc, "22130101")
     transferencias_capital = tot(exc, "24")
-    convenios = tot(exc, "2414")
+    convenios = tot(exc, *_pref("convenios_capital", ("2414",)))
     outras_capital = cap_exc - (operacoes + alienacao + amortizacoes
                                 + transferencias_capital)
 
@@ -770,8 +770,7 @@ def celulas(raiz: str, ano: int, bimestre: int, *,
     definir("RREO6TotalReceitaPrimaria", REC_A,
             comb((1, "ReceitasPrimariasCorrentesExcetoFontesRPPS", REC_A),
                  (1, "ReceitasPrimariasCorrentesComFontesRPPS", REC_A),
-                 (1, "ReceitasPrimariasDeCapitalExcetoFontesRPPS", REC_A),
-                 (1, "ReceitasNaoPrimariasDeCapitalComFontesRPPS", REC_A)))
+                 (1, "ReceitasPrimariasDeCapitalExcetoFontesRPPS", REC_A)))
     definir("ReceitaPrimariaTotalExcetoFontesRPPS", REC_A,
             comb((1, "ReceitasPrimariasCorrentesExcetoFontesRPPS", REC_A),
                  (1, "ReceitasPrimariasDeCapitalExcetoFontesRPPS", REC_A)))

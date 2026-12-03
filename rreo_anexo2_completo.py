@@ -129,13 +129,16 @@ def intra_publicada(caminho: str) -> dict:
 
 
 def celulas(raiz: str, ano: int, bimestre: int,
-            intra_pub: dict | None = None) -> dict:
+            intra_pub: dict | None = None,
+            mapa_subfuncoes: dict | str | None = None) -> dict:
     import rreo_gerador as G
     from rreo_gerador import meses_do_bimestre
 
-    if not os.path.exists(MAPA_JSON):
-        return {}
-    mapa = json.load(open(MAPA_JSON, encoding="utf-8"))
+    if isinstance(mapa_subfuncoes, dict):
+        mapa = mapa_subfuncoes
+    else:
+        caminho_mapa = mapa_subfuncoes or MAPA_JSON
+        mapa = json.load(open(caminho_mapa, encoding="utf-8")) if os.path.exists(caminho_mapa) else {}
     rev = {(f, s): rotulo for rotulo, (f, s) in mapa.items()}
 
     meses = meses_do_bimestre(bimestre)
@@ -209,4 +212,29 @@ def celulas(raiz: str, ano: int, bimestre: int,
         put(rot, COL_LIQ_BIM, lb, 0)
         put(rot, COL_LIQ_ATE, l, 0)
         put(rot, COL_SALDO_E, da - l, 0)
+
+    # ---- totais dos blocos (I = exceto, II = intra, III = total)
+    for rotulo, occ, mod_f in (
+        ("DESPESAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)", 0, EXCETO),
+        ("DESPESAS (INTRA-ORÇAMENTÁRIAS) (II)", 1, INTRA),
+        ("TOTAL (III) = (I + II)", 2, TOTAL),
+    ):
+        e = sum(v for k, v in emp.items() if mod_f(k[2]))
+        eb = sum(v for k, v in emp_b.items() if mod_f(k[2]))
+        l = sum(v for k, v in liq.items() if mod_f(k[2]))
+        lb = sum(v for k, v in liq_b.items() if mod_f(k[2]))
+        di = sum(v for k, v in dot_ini.items() if mod_f(k[2]))
+        da = sum(v for k, v in dot_atu.items() if mod_f(k[2]))
+        put(rotulo, COL_DOT_INI, di, occ)
+        put(rotulo, COL_DOT_ATU, da, occ)
+        put(rotulo, COL_EMP_BIM, eb, occ)
+        put(rotulo, COL_EMP_ATE, e, occ)
+        put(rotulo, COL_SALDO_C, da - e, occ)
+        put(rotulo, COL_LIQ_BIM, lb, occ)
+        put(rotulo, COL_LIQ_ATE, l, occ)
+        put(rotulo, COL_SALDO_E, da - l, occ)
+        if tot_emp:
+            put(rotulo, COL_PCT_B, e / tot_emp * 100, occ)
+        if tot_liq:
+            put(rotulo, COL_PCT_D, l / tot_liq * 100, occ)
     return cel

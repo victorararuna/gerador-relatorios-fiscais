@@ -2,8 +2,9 @@
 """Ponto de entrada da aplicacao de demonstrativos fiscais (MDF/Siconfi).
 
 Uso:
-    python main.py            abre a interface
-    python main.py --cli ...  executa sem interface (para lote/CI)
+    python main.py              abre a interface web (padrão)
+    python main.py --tk         abre a interface Tkinter legada
+    python main.py --cli ...    executa sem interface (para lote/CI)
 
 CLI:
     python main.py --cli --entrada "pasta" --saida "pasta"
@@ -56,6 +57,9 @@ def _cli(entrada: str, saida: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Demonstrativos fiscais MDF/Siconfi")
     ap.add_argument("--cli", action="store_true", help="executa sem interface")
+    ap.add_argument("--tk", action="store_true", help="abre a interface Tkinter legada")
+    ap.add_argument("--port", type=int, default=8765, help="porta do servidor web (padrão: 8765)")
+    ap.add_argument("--no-browser", action="store_true", help="não abrir navegador automaticamente")
     ap.add_argument("--entrada", default="dados", help="pasta ou arquivo .xls de entrada")
     ap.add_argument("--saida", default="saida", help="pasta de saída")
     args = ap.parse_args()
@@ -63,8 +67,13 @@ def main() -> int:
     if args.cli:
         return _cli(args.entrada, args.saida)
 
-    import ui
-    ui.rodar()
+    if args.tk:
+        import ui
+        ui.rodar()
+        return 0
+
+    import web_ui
+    web_ui.rodar(port=args.port, abrir_navegador=not args.no_browser)
     return 0
 
 

@@ -196,8 +196,46 @@ FONTES_EXCECAO_DEA = ("8.00", "8.01", "8.03", "8.04", "6.04", "6.05")
 MESES_2026 = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
               "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
 
+#: Percentual dedutível do Piso Salarial da Enfermagem por exercício
+#: (ADCT, art. 38, § 2º — EC nº 127/2022: redução de 9 p.p. ao ano a partir de 2025).
+PISO_ENFERMAGEM_EC127 = {
+    2023: 1.00, 2024: 0.90, 2025: 0.81, 2026: 0.72, 2027: 0.63,
+    2028: 0.54, 2029: 0.45, 2030: 0.36, 2031: 0.27, 2032: 0.18, 2033: 0.09,
+}
 
-def dea_periodo_anterior(meses: list[str] | None = None) -> float:
+
+def pct_enfermagem_ano(ano: int) -> float:
+    """Retorna a fração dedutível do piso da enfermagem no exercício (EC 127/2022)."""
+    if ano <= 2023:
+        return 1.00
+    if ano >= 2034:
+        return 0.00
+    return PISO_ENFERMAGEM_EC127.get(ano, 0.72)
+
+
+def _dea_mensal_pares(pares: dict, abater_dea_poderes: bool = False, mes: str = "") -> float:
+    """DEA dedutível em base mensal: 31.XX.92 (exceto 800..804/604/605) + 33.90.92.34 (exceto 604/605)."""
+    import expurgo_poderes as E
+
+    dea_31 = sum(
+        v for (nd, f), v in pares.items()
+        if nd in ("31.90.92.00", "31.91.92.00")
+        and f[2:6] not in FONTES_EXCECAO_DEA
+    )
+    dea_33 = sum(
+        v for (nd, f), v in pares.items()
+        if nd == "33.90.92.34"
+        and f[2:6] not in ("6.04", "6.05")
+    )
+    total = dea_31 + dea_33
+    if abater_dea_poderes and mes:
+        ieo = E.total(E.ler_periodo(mes))
+        total -= ieo.get("exerc_ant", 0.0)
+    return round(total, 2)
+
+
+def dea_periodo_anterior(meses: list[str] | None = None,
+                         abater_dea_poderes: bool = False) -> float:
     """DEA de periodo anterior ao da apuracao — entra na coluna de DEZEMBRO.
 
     Soma a liquidada das naturezas 31.90.92, 31.91.92 e 33.90.92.34, exceto as
@@ -209,62 +247,90 @@ def dea_periodo_anterior(meses: list[str] | None = None) -> float:
     total = 0.0
     for mes in meses:
         pares = ler_comparativo(mes).get("__pares__", {})
-        total += sum(
-            v for (nd, f), v in pares.items()
-            if nd in ("31.90.92.00", "31.91.92.00", "33.90.92.34")
-            and f[2:6] not in FONTES_EXCECAO_DEA)
+        total += _dea_mensal_pares(pares, abater_dea_poderes=abater_dea_poderes, mes=mes)
     return round(total, 2)
 
 
-def quadro_ii(mes: str) -> dict:
+def quadro_ii(mes: str, ano: int = 2026, modo_dea: str = "stn_dez",
+              abater_dea_poderes: bool = False) -> dict:
     """Despesas Não Computadas (MAPA L252 -> QUADRO L26)."""
     import expurgo_poderes as E
     import nao_executada as NE
 
-    c = ler_comparativo(mes)
+    c = ler_comparativo(mes, ano=ano)
     pares = c.pop("__pares__", {})
 
-    indenizacoes = c.get("31.90.94.00", 0.0) + c.get("31.91.94.00", 0.0)
-
-    # DUPLA DEDUCAO: o mapeamento da STN manda mapear 31.XX.91 e 31.XX.92
-    # EXCETO nas fontes 800/801/803/804 e 604/605 — quem esta nelas entra em
-    # "Inativos e Pensionistas com Recursos Vinculados" (naturezas 01, 03, 86,
-    # 91, 92 e 94). Sem essa excecao, o mesmo valor e deduzido nas duas linhas.
+    # DUPLA DEDUCAO: o mapeamento da STN manda mapear Indenizações (31.XX.94),
+    # Decisão Judicial (31.XX.91) e DEA (31.XX.92) EXCETO nas fontes
+    # 800/801/803/804 (RPPS) e 604/605 (ACS e Piso da Enfermagem).
     FONTES_VINCULADAS = ("8.00", "8.01", "8.03", "8.04")
     FONTES_EMENDAS = ("6.04", "6.05")
+    FONTES_EXCLUIR = FONTES_VINCULADAS + FONTES_EMENDAS
 
-    judicial = sum(v for (nd, f), v in pares.items()
-                   if nd in ("31.90.91.00", "31.91.91.00")
-                   and f[2:6] not in FONTES_VINCULADAS + FONTES_EMENDAS)
+    indeniz_bruto = c.get("31.90.94.00", 0.0) + c.get("31.91.94.00", 0.0)
+    indeniz_excl = sum(
+        v for (nd, f), v in pares.items()
+        if nd in ("31.90.94.00", "31.91.94.00")
+        and f[2:6] in FONTES_EXCLUIR
+    )
+    indenizacoes = round(indeniz_bruto - indeniz_excl, 2)
 
-    # a DEA so e deduzida em dezembro; a parcela do RPPS vai para "Inativos"
-    dea = 0.0
+    judicial = round(
+        sum(
+            v for (nd, f), v in pares.items()
+            if nd in ("31.90.91.00", "31.91.91.00")
+            and f[2:6] not in FONTES_EXCLUIR
+        ) + sum(
+            v for (nd, f), v in pares.items()
+            if nd == "33.90.91.34"
+            and f[2:6] not in FONTES_EMENDAS
+        ),
+        2,
+    )
+
+    if modo_dea == "mensal":
+        dea = _dea_mensal_pares(pares, abater_dea_poderes=abater_dea_poderes, mes=mes)
+    else:
+        # a DEA so e deduzida em dezembro pela regra da STN; nos demais meses é zero
+        dea = 0.0
 
     apos_rpps = sum(v for (nd, f), v in pares.items()
                     if nd == "31.90.01.00" and _rpps(f))
     pens_rpps = sum(v for (nd, f), v in pares.items()
                     if nd == "31.90.03.00" and _rpps(f))
     ieo = E.total(E.ler_periodo(mes))
-    # dedução dos demais Poderes: apenas as fontes vinculadas
+    # dedução dos demais Poderes: apenas as fontes vinculadas (.8.)
     ded_apos = ieo["aposentadorias"]
     ded_pens = ieo["pensoes_rpps"]
     inativos = (apos_rpps - ded_apos) + (pens_rpps - ded_pens)
-    # as naturezas 91 e 92 nas fontes vinculadas entram aqui, nao nas linhas de
-    # Decisao Judicial e DEA — e o que fecha a excecao do mapeamento
-    inativos += sum(v for (nd, f), v in pares.items()
-                    if nd in ("31.90.91.00", "31.91.91.00",
-                              "31.90.92.00", "31.91.92.00")
-                    and f[2:6] in FONTES_VINCULADAS)
+    # naturezas 86, 91, 92 e 94 nas fontes vinculadas (800, 801, 803, 804; sem 802)
+    inativos += sum(
+        v for (nd, f), v in pares.items()
+        if nd in (
+            "31.90.86.00", "31.91.86.00",
+            "31.90.91.00", "31.91.91.00",
+            "31.90.92.00", "31.91.92.00",
+            "31.90.94.00", "31.91.94.00",
+        )
+        and f[2:6] in FONTES_VINCULADAS
+    )
+    inativos = round(inativos, 2)
 
     # usa-se a linha agregada do grupo 31 em cada fonte (as linhas filhas
     # repetem o mesmo valor e somá-las duplicaria)
-    acs = sum(v for (nd, f), v in pares.items()
-              if f[2:6] == "6.04" and nd in ("31.00.00.00", "33.90.34.00",
-                                             "33.90.91.34", "33.90.92.34"))
-    enfermagem_base = sum(v for (nd, f), v in pares.items()
-                          if f[2:6] == "6.05" and nd in ("31.00.00.00", "33.90.34.00",
-                                                         "33.90.91.34", "33.90.92.34"))
-    enfermagem = round(enfermagem_base * 0.72, 2)
+    acs = round(
+        sum(v for (nd, f), v in pares.items()
+            if f[2:6] == "6.04" and nd in ("31.00.00.00", "33.90.34.00",
+                                           "33.90.91.34", "33.90.92.34")),
+        2,
+    )
+    enfermagem_base = round(
+        sum(v for (nd, f), v in pares.items()
+            if f[2:6] == "6.05" and nd in ("31.00.00.00", "33.90.34.00",
+                                           "33.90.91.34", "33.90.92.34")),
+        2,
+    )
+    enfermagem = round(enfermagem_base * pct_enfermagem_ano(ano), 2)
 
     return {
         "indenizacoes": indenizacoes,
@@ -278,7 +344,7 @@ def quadro_ii(mes: str) -> dict:
         "acs": acs,
         "enfermagem_base": enfermagem_base,
         "enfermagem": enfermagem,
-        "total": indenizacoes + judicial + dea + inativos + acs + enfermagem,
+        "total": round(indenizacoes + judicial + dea + inativos + acs + enfermagem, 2),
         "nao_executada": NE.valores().get(mes, 0.0),
     }
 
@@ -304,6 +370,60 @@ def limites(rcl_ajustada: float, dtp: float) -> dict:
         "limite_maximo": round(rcl_ajustada * LIMITE_MAXIMO, 2),
         "limite_prudencial": round(rcl_ajustada * LIMITE_PRUDENCIAL, 2),
         "limite_alerta": round(rcl_ajustada * LIMITE_ALERTA, 2),
+    }
+
+
+def trajetoria_lc178(ano_ref: int, pct_dtp: float, rcl_ajustada: float) -> dict:
+    """Trajetória de retorno ao limite da DTP (LC nº 178/2021, art. 15).
+
+    Base de 2021 para o Poder Executivo do RN: 54,57% da RCL Ajustada
+    (excedente de 5,57 p.p. sobre o limite máximo de 49,00%), com redutor
+    mínimo anual de 10% do excedente (~0,56 p.p./ano) de 2023 até 2032.
+    """
+    base_2021 = 54.57
+    limite_legal = 49.00
+    excedente_2021 = round(base_2021 - limite_legal, 2)  # 5.57
+    redutor_anual = round(excedente_2021 * 0.10, 2)      # 0.56
+
+    cronograma = [
+        (2021, base_2021, 0.00, "Base apurada (art. 15)"),
+        (2022, base_2021, 0.00, "Marco inicial"),
+        (2023, 54.01, redutor_anual, "Redução mín. 10% do excedente"),
+        (2024, 53.46, redutor_anual, "Redução mín. 20% do excedente"),
+        (2025, 52.90, redutor_anual, "Redução mín. 30% do excedente"),
+        (2026, 52.34, redutor_anual, "Redução mín. 40% do excedente"),
+        (2027, 51.79, redutor_anual, "Redução mín. 50% do excedente"),
+        (2028, 51.23, redutor_anual, "Redução mín. 60% do excedente"),
+        (2029, 50.67, redutor_anual, "Redução mín. 70% do excedente"),
+        (2030, 50.11, redutor_anual, "Redução mín. 80% do excedente"),
+        (2031, 49.56, redutor_anual, "Redução mín. 90% do excedente"),
+        (2032, 49.00, redutor_anual, "Limite máximo LRF atingido"),
+    ]
+    teto_ano = next((t for y, t, _, _ in cronograma if y == ano_ref),
+                    base_2021 if ano_ref < 2021 else limite_legal)
+    excedente_atual = round(pct_dtp - teto_ano, 2)
+    tabela = []
+    for yr, teto_yr, red_yr, obs in cronograma:
+        limite_rs = round(rcl_ajustada * (teto_yr / 100.0), 2) if rcl_ajustada else 0.0
+        tabela.append({
+            "ano": yr,
+            "redutor_anual_pp": red_yr,
+            "limite_maximo_pct": teto_yr,
+            "limite_maximo_rs": limite_rs,
+            "observacao": obs,
+            "atual": yr == ano_ref,
+        })
+    return {
+        "base_2021_pct": base_2021,
+        "excedente_2021_pp": excedente_2021,
+        "redutor_anual_pp": redutor_anual,
+        "ano_ref": ano_ref,
+        "limite_ano_pct": teto_ano,
+        "limite_ano_rs": round(rcl_ajustada * (teto_ano / 100.0), 2) if rcl_ajustada else 0.0,
+        "pct_dtp_atual": round(pct_dtp, 2),
+        "diferenca_pp": excedente_atual,
+        "cumprindo": pct_dtp <= teto_ano + 1e-6,
+        "tabela": tabela,
     }
 
 

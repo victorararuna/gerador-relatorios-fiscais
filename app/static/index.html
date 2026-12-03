@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEFAZ/RN — Gerador de Relatórios Fiscais (RGF &amp; RREO)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; }
+    .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; background-color: inherit; }
+    .tab-btn-active { background-color: #10b981; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .tab-btn-inactive { background-color: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .tab-btn-inactive:hover { background-color: #334155; color: #ffffff; }
+    .mod-btn-active { background-color: #059669; color: #ffffff; border: 1px solid #10b981; }
+    .mod-btn-inactive { background-color: #0f172a; color: #94a3b8; border: 1px solid #334155; }
+    .mod-btn-inactive:hover { color: #ffffff; background-color: #1e293b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Institucional -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-lg">
+          RN
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">SEFAZ/RN — Gerador de Relatórios Fiscais</h1>
+            <span id="badgeHeaderPeriodo" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">JANEIRO/2026 A DEZEMBRO/2026</span>
+          </div>
+          <p class="text-xs text-slate-400">Poder Executivo · RGF Anexo 1 (SIGEF + EC 127/22 + LC 178/21), RREO via MSC e Conferência SICONFI</p>
+        </div>
+      </div>
+
+      <!-- Seletor de Módulo -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="modBtnRgf1" onclick="switchModule('rgf1')" class="mod-btn-active text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          RGF Anexo 1 (Pessoal)
+        </button>
+        <button id="modBtnRreo" onclick="switchModule('rreo')" class="mod-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          RREO (MSC RN)
+        </button>
+        <button id="modBtnSiconfi" onclick="switchModule('siconfi')" class="mod-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          Conferência SICONFI (.xls)
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-abas RGF Anexo 1 -->
+    <div id="rgf1SubNav" class="bg-slate-950/70 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button id="tabBtnQuadro" onclick="switchRgfTab('quadro')" class="tab-btn-active text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Demonstrativo da Despesa com Pessoal
+          </button>
+          <button id="tabBtnMapa" onclick="switchRgfTab('mapa')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Mapeamento (MAPA)
+          </button>
+          <button id="tabBtnImport" onclick="switchRgfTab('import')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Importação de relatórios e filtros
+          </button>
+          <button id="tabBtnMsc" onclick="switchRgfTab('msc')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Validação MSC × SIGEF
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="switchRgfTab('import')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
+            📂 Importar SIGEF
+          </button>
+          <a href="/api/rgf1/export/xlsx?tipo=completo" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            ⬇ Quadro + Mapa (.XLSX)
+          </a>
+          <a href="/api/rgf1/export/csv" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
+            Exportar CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-6">
+
+    <!-- ==================== MÓDULO 1: RGF ANEXO 1 ==================== -->
+    <section id="modRgf1" class="space-y-6">
+
+      <!-- Sub-aba 1: Demonstrativo (Quadro) -->
+      <div id="rgfTabQuadro" class="space-y-6">
+        <!-- Cards KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Despesa Bruta com Pessoal (I)</div>
+            <div id="kpiBruta" class="text-xl font-bold text-slate-900 mt-1">R$ 0,00</div>
+            <div id="kpiTrava" class="text-xs text-slate-500 mt-1">Trava L4 (L5 − L6): R$ 0,00</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Despesas Não Computadas (II)</div>
+            <div id="kpiNaoComp" class="text-xl font-bold text-emerald-700 mt-1">R$ 0,00</div>
+            <div class="text-xs text-slate-500 mt-1">Art. 19, §1º LRF + ACS + EC 127/22</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Despesa Total com Pessoal — DTP (VI)</div>
+            <div id="kpiDtp" class="text-xl font-bold text-sky-800 mt-1">R$ 0,00</div>
+            <div id="kpiLiquidaSub" class="text-xs text-slate-500 mt-1">Líquida (a): R$ 0,00 · RPNP (b): R$ 0,00</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">% DTP sobre RCL Ajustada</div>
+            <div id="kpiPctDtp" class="text-xl font-bold text-slate-900 mt-1">0,00%</div>
+            <div id="kpiLimitesSub" class="text-xs text-slate-500 mt-1">Limite Máx: 49,00% · Prud: 46,55%</div>
+          </div>
+        </div>
+
+        <!-- Tabela Quadro 12M -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">QUADRO I — DEMONSTRATIVO DA DESPESA COM PESSOAL (ÚLTIMOS 12 MESES)</h2>
+              <p id="headerPeriodoDemonstrativo" class="text-xs text-slate-500">JANEIRO/2026 A DEZEMBRO/2026</p>
+            </div>
+            <span id="badgeModoDea" class="text-xs px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 font-medium">DEA: Regra STN (Dezembro)</span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="min-w-full text-xs border-collapse">
+              <thead id="theadQuadro" class="bg-slate-900 text-white"></thead>
+              <tbody id="tbodyQuadro" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cumprimento do Limite Legal + Trajetória LC 178 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+              <h3 class="text-sm font-bold text-slate-900">APURAÇÃO DO CUMPRIMENTO DO LIMITE LEGAL (LRF)</h3>
+              <p class="text-xs text-slate-500">Poder Executivo Estadual — Art. 20, II, "c" da LC nº 101/2000</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="py-2 px-3 text-left font-semibold">Descrição</th>
+                    <th class="py-2 px-3 text-right font-semibold">Valor (R$)</th>
+                    <th class="py-2 px-3 text-right font-semibold">% RCL</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyLimites" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">TRAJETÓRIA DE RETORNO AO LIMITE (LC nº 178/2021, art. 15)</h3>
+                <p class="text-xs text-slate-500">Base 2021: 54,57% · Excedente: 5,57 p.p. · Redutor: 0,56 p.p./ano até 2032</p>
+              </div>
+              <span id="badgeTrajStatus" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-700">-</span>
+            </div>
+            <div class="overflow-x-auto max-h-80 overflow-y-auto scrollbar-thin">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3 text-center font-semibold">Exercício</th>
+                    <th class="py-2 px-3 text-right font-semibold">Redutor</th>
+                    <th class="py-2 px-3 text-right font-semibold">Limite Máx. (%)</th>
+                    <th class="py-2 px-3 text-right font-semibold">Limite (R$)</th>
+                    <th class="py-2 px-3 text-left font-semibold">Regra</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTrajetoria" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 2: Mapeamento (MAPA) -->
+      <div id="rgfTabMapa" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">MAPEAMENTO ANALÍTICO DE NATUREZAS, FONTES E PODERES (BASE: ABA MAPA)</h2>
+            <p class="text-xs text-slate-500">Linhas L4 a L340 com fórmulas exatas do manual SIGEF/RN</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="selectMapaSecao" onchange="renderMapa()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="todas">Todas as seções</option>
+              <option value="bruta_verif">Resumo / Verificação L4–L7</option>
+              <option value="vencimentos">Vencimentos (L8–L101)</option>
+              <option value="patronal">Obrigações Patronais (L102–L180)</option>
+              <option value="aposentadorias">Aposentadorias (L181–L208)</option>
+              <option value="pensoes">Pensões (L209–L244)</option>
+              <option value="terc_nexec">Terceirização / Não Exec. (L245–L251)</option>
+              <option value="deducoes_principais">Deduções: Inden./Jud./DEA (L252–L285)</option>
+              <option value="vinculados">Recursos Vinculados RPPS (L286–L328)</option>
+              <option value="acs_enf_outras">ACS / Piso Enfermagem / Outras (L329–L340)</option>
+            </select>
+            <input id="inputMapaBusca" type="text" placeholder="Buscar natureza ou descrição..." oninput="renderMapa()" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 w-60" />
+            <a href="/api/rgf1/export/xlsx?tipo=mapa" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              ⬇ Exportar Mapeamento (.XLSX)
+            </a>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[640px] overflow-y-auto scrollbar-thin">
+            <table class="min-w-full text-xs border-collapse">
+              <thead id="theadMapa" class="bg-slate-900 text-white sticky top-0 z-20"></thead>
+              <tbody id="tbodyMapa" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 3: Importação de Relatórios e Filtros -->
+      <div id="rgfTabImport" class="hidden space-y-6">
+        <!-- Importador -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">1. Importador Automático de Relatórios do SIGEF/RN</h2>
+              <p class="text-xs text-slate-500">Carregue Comparativo (.pdf), IEO 162233 (.pdf), IEO 162011 (.pdf), Razão 8.6.3.3.1 (.pdf) ou JSON de referência. A competência e o tipo são identificados automaticamente pelo conteúdo.</p>
+            </div>
+            <button onclick="limparRgf1()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              Limpar Dados Importados
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Upload drag-and-drop -->
+            <label id="dropZoneRgf1" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2">
+              <span class="text-2xl">📄</span>
+              <span class="text-xs font-semibold text-slate-800">Selecionar ou arrastar arquivos PDF / JSON do SIGEF</span>
+              <span class="text-[11px] text-slate-500">Pode selecionar dezenas de PDFs simultaneamente</span>
+              <input id="fileInputRgf1" type="file" multiple accept=".pdf,.json" class="hidden" onchange="uploadRgf1Files(this.files)" />
+            </label>
+
+            <!-- Importar pasta local -->
+            <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-slate-800">Importar Pasta Local Completa (Servidor Python)</div>
+                <p class="text-[11px] text-slate-500 mt-1">Informe o caminho completo de uma pasta no computador (com subpastas Comparativo, IEO 162233, IEO 162011, 86331):</p>
+              </div>
+              <div class="flex gap-2">
+                <input id="inputRgf1Dir" type="text" placeholder="Ex.: C:\...\Pessoal" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+                <button onclick="importarPastaRgf1()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg transition whitespace-nowrap">
+                  Carregar Pasta
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matriz de cobertura 12M -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Cobertura da Janela Móvel de 12 Meses</h3>
+            <div id="coberturaGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2"></div>
+          </div>
+
+          <!-- Log de importação -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Log de Leitura e Mapeamento dos Relatórios Importados</h3>
+            <div id="logImportacaoRgf1" class="max-h-48 overflow-y-auto scrollbar-thin border border-slate-200 rounded-lg bg-slate-50 p-2 text-xs space-y-1">
+              <div class="text-slate-400 italic">Nenhum arquivo importado até o momento.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros e Parâmetros Fiscais -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900">2. Filtros do Período de Apuração e Parâmetros Fiscais (LRF / MDF / STN)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Ano de Exercício</label>
+              <input id="cfgAno" type="number" min="2021" max="2034" value="2026" onchange="onChangeAnoExercicio()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Periodicidade / Janela 12M</label>
+              <select id="cfgPeriodicidade" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="Q1">1º Quadrimestre (Mai/Ano-1 a Abr)</option>
+                <option value="Q2">2º Quadrimestre (Set/Ano-1 a Ago)</option>
+                <option value="Q3" selected>3º Quadrimestre (Jan a Dez)</option>
+                <option value="mes">Mês específico (janela móvel 12M)</option>
+              </select>
+            </div>
+            <div id="wrapMesRef" class="hidden">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Mês Final da Janela</label>
+              <select id="cfgMesRef" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+                <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+                <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+                <option value="10" selected>Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Tratamento DEA (STN)</label>
+              <select id="cfgModoDea" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="stn_dez" selected>Recomendação STN (Alocar em Dezembro)</option>
+                <option value="mensal">Apuração Mensal Realizada</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">EC 127/22 — Ano Anterior (%)</label>
+              <input id="cfgPctEnfPrev" type="number" min="0" max="100" step="1" value="81" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">EC 127/22 — Ano Referência (%)</label>
+              <input id="cfgPctEnfCur" type="number" min="0" max="100" step="1" value="72" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">RCL Bruta 12M (Anexo 3 RREO)</label>
+              <input id="cfgRclBruta" type="number" step="0.01" value="0" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">RPNP Inscritos 31/12 (Col. b)</label>
+              <input id="cfgRpnp" type="number" step="0.01" value="0" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">(-) Emendas Individuais</label>
+              <input id="cfgEmendasIndiv" type="number" step="0.01" value="0" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">(-) Emendas de Bancada</label>
+              <input id="cfgEmendasBancada" type="number" step="0.01" value="0" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">(-) Transferências ACS</label>
+              <input id="cfgTransfAcs" type="number" step="0.01" value="0" onchange="salvarConfigRgf1()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer pb-2">
+                <input id="cfgAbaterDeaPoderes" type="checkbox" onchange="salvarConfigRgf1()" class="rounded border-slate-300 text-emerald-600" />
+                Abater DEA dos demais Poderes na dedução DEA (L282)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 4: Validação MSC × SIGEF -->
+      <div id="rgfTabMsc" class="hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">1. Importação do Rascunho da MSC / SICONFI RGF (Anexo 1)</h2>
+              <p class="text-xs text-slate-500">Carregue o Rascunho_RGF (.xls / .xlsx) ou arquivos CSV mensais da MSC para conciliar &lt;MR-11&gt; a &lt;MR&gt;.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/api/rgf1/export/xlsx?tipo=conciliacao" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                ⬇ Exportar Conciliação (.XLSX)
+              </a>
+              <button onclick="limparMsc()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Limpar MSC / SICONFI
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition">
+              Selecionar Arquivo(s) MSC / SICONFI
+              <input id="fileInputMsc" type="file" multiple accept=".xls,.xlsx,.csv" class="hidden" onchange="uploadMscFiles(this.files)" />
+            </label>
+            <select id="cfgMscPoFilter" onchange="salvarConfigRgf1()" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option value="exec" selected>Filtrar MSC por Poder Executivo (PO 101*)</option>
+              <option value="all">Todos os Poderes (MSC bruta)</option>
+            </select>
+            <select id="selectMscScope" onchange="carregarComparacaoMsc()" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option value="total" selected>Escopo: Acumulado 12 Meses (Total a)</option>
+            </select>
+          </div>
+
+          <div id="logMsc" class="max-h-32 overflow-y-auto scrollbar-thin border border-slate-200 rounded-lg bg-slate-50 p-2 text-xs space-y-1">
+            <div class="text-slate-400 italic">Nenhum arquivo MSC / SICONFI carregado.</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">2. QUADRO COMPARATIVO DE VALIDAÇÃO — SIGEF/RN × RASCUNHO MSC / SICONFI RGF</h3>
+              <p id="resumoMscCompare" class="text-xs text-slate-500">Aguardando arquivos</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="chkMscSoDiv" type="checkbox" onchange="renderMscTabela()" class="rounded border-slate-300" />
+              Mostrar somente divergências
+            </label>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border-collapse">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2.5 px-3 text-left font-semibold">DESPESA COM PESSOAL</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">SIGEF/RN (Apurado)</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">MSC / SICONFI</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Diferença (R$)</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Var. (%)</th>
+                  <th class="py-2.5 px-3 text-center font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMscCompare" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 2: RREO (MSC RN) ==================== -->
+    <section id="modRreo" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Apuração e Validação RREO via Matriz de Saldos Contábeis (RN)</h2>
+          <p class="text-xs text-slate-500">Confere automaticamente os Anexos 01, 02, 03, 04, 06, 07 e 13 da MSC contra o publicado no SICONFI.</p>
+        </div>
+        <button onclick="executarRreo(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+          ▶ Executar Apuração / Validação RREO RN
+        </button>
+      </div>
+
+      <div id="rreoAviso" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs"></div>
+
+      <div id="rreoConteudo" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Células Exatas</div>
+            <div id="rreoKpiExatas" class="text-xl font-bold text-emerald-700 mt-1">0 / 0</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Acurácia Global</div>
+            <div id="rreoKpiPct" class="text-xl font-bold text-slate-900 mt-1">0,00%</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Divergências</div>
+            <div id="rreoKpiDiv" class="text-xl font-bold text-rose-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+            <h3 class="text-sm font-bold text-slate-900">Placar por Anexo</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2.5 px-3 text-left font-semibold">Anexo</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Exatas</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Comparadas</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">% Acerto</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Divergências</th>
+                  <th class="py-2.5 px-3 text-right font-semibold">Ausentes</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRreoPlacar" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+            <h3 class="text-sm font-bold text-slate-900">Principais Divergências (MSC pura vs Publicado)</h3>
+          </div>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto scrollbar-thin">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3 text-left font-semibold">Anexo</th>
+                  <th class="py-2 px-3 text-left font-semibold">Conta / Código</th>
+                  <th class="py-2 px-3 text-left font-semibold">Coluna</th>
+                  <th class="py-2 px-3 text-right font-semibold">MSC (R$)</th>
+                  <th class="py-2 px-3 text-right font-semibold">Publicado (R$)</th>
+                  <th class="py-2 px-3 text-right font-semibold">Diferença (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRreoDivs" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 3: CONFERÊNCIA SICONFI (.XLS) ==================== -->
+    <section id="modSiconfi" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Conferência Automática MDF &amp; Geração de Rascunhos SICONFI (.xls / .xlsx)</h2>
+            <p class="text-xs text-slate-500">Valida fórmulas explícitas, somatórios hierárquicos e consistência mensal (&lt;MR-11&gt;..&lt;MR&gt;), e exporta planilhas XLSX/HTML para publicação.</p>
+          </div>
+          <button onclick="limparSiconfi()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            Limpar Rascunhos
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition">
+            Selecionar Rascunhos (.xls / .xlsx)
+            <input id="fileInputSiconfi" type="file" multiple accept=".xls,.xlsx" class="hidden" onchange="uploadSiconfiFiles(this.files)" />
+          </label>
+          <input id="inputSiconfiPastaSaida" type="text" value="" placeholder="Pasta de saída (padrão: ./saida)" class="flex-1 min-w-[240px] text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          <button onclick="gerarSiconfi()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+            ⬇ Gerar Demonstrativos (XLSX + HTML)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="py-2 px-3 text-left font-semibold">Documento</th>
+                <th class="py-2 px-3 text-center font-semibold">Exercício</th>
+                <th class="py-2 px-3 text-center font-semibold">Período</th>
+                <th class="py-2 px-3 text-left font-semibold">Anexos</th>
+                <th class="py-2 px-3 text-left font-semibold">Arquivo</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySiconfiDocs" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Achados da Conferência Automática (MDF)</h3>
+            <p id="resumoSiconfiAchados" class="text-xs text-slate-500">Nenhum rascunho carregado.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="chkSiconfiSoErros" type="checkbox" onchange="renderSiconfiEstado()" class="rounded border-slate-300" />
+            Mostrar somente erros
+          </label>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto scrollbar-thin">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-900 text-white sticky top-0">
+              <tr>
+                <th class="py-2 px-3 text-center font-semibold">Sev.</th>
+                <th class="py-2 px-3 text-left font-semibold">Anexo</th>
+                <th class="py-2 px-3 text-left font-semibold">Bloco</th>
+                <th class="py-2 px-3 text-left font-semibold">Linha</th>
+                <th class="py-2 px-3 text-left font-semibold">Regra</th>
+                <th class="py-2 px-3 text-left font-semibold">Mensagem</th>
+                <th class="py-2 px-3 text-right font-semibold">Esperado</th>
+                <th class="py-2 px-3 text-right font-semibold">Encontrado</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySiconfiAchados" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="boxSiconfiSaida" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs space-y-1">
+        <div class="font-bold text-emerald-900">Arquivos gerados:</div>
+        <div id="listaSiconfiSaida" class="space-y-0.5 text-emerald-800"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <script>
+    let STATE = null;
+    let MSC_COMPARE_CACHE = null;
+    let SICONFI_STATE = null;
+
+    function fmtBRL(v) {
+      const n = Number(v || 0);
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtMoeda(v) {
+      return 'R$ ' + fmtBRL(v);
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function arrayBufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    async function readFilesPayload(fileList) {
+      const out = [];
+      for (const f of fileList) {
+        const ab = await f.arrayBuffer();
+        out.push({ name: f.name, content_b64: arrayBufferToBase64(ab) });
+      }
+      return out;
+    }
+
+    function switchModule(mod) {
+      ['rgf1', 'rreo', 'siconfi'].forEach(m => {
+        document.getElementById('mod' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('hidden', m !== mod);
+        const btn = document.getElementById('modBtn' + m.charAt(0).toUpperCase() + m.slice(1));
+        btn.className = (m === mod ? 'mod-btn-active' : 'mod-btn-inactive') + ' text-xs font-semibold px-3 py-1.5 rounded-lg transition';
+      });
+      document.getElementById('rgf1SubNav').classList.toggle('hidden', mod !== 'rgf1');
+      if (mod === 'rreo') executarRreo(false);
+      if (mod === 'siconfi') carregarSiconfiState();
+    }
+
+    function switchRgfTab(tab) {
+      const map = { quadro: 'Quadro', mapa: 'Mapa', import: 'Import', msc: 'Msc' };
+      Object.entries(map).forEach(([k, suf]) => {
+        document.getElementById('rgfTab' + suf).classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById('tabBtn' + suf);
+        btn.className = (k === tab ? 'tab-btn-active' : 'tab-btn-inactive') + ' text-xs font-semibold px-3 py-1.5 rounded-lg transition';
+      });
+    }
+
+    async function carregarEstadoRgf1() {
+      const r = await fetch('/api/rgf1/state');
+      STATE = await r.json();
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+    }
+
+    function syncConfigInputs() {
+      if (!STATE) return;
+      const c = STATE.config;
+      document.getElementById('cfgAno').value = c.ano_exercicio;
+      document.getElementById('cfgPeriodicidade').value = c.periodicidade;
+      document.getElementById('cfgMesRef').value = c.mes_ref;
+      document.getElementById('wrapMesRef').classList.toggle('hidden', c.periodicidade !== 'mes');
+      document.getElementById('cfgModoDea').value = c.modo_dea;
+      document.getElementById('cfgPctEnfPrev').value = c.pct_enf_prev;
+      document.getElementById('cfgPctEnfCur').value = c.pct_enf_cur;
+      document.getElementById('cfgRclBruta').value = c.rcl_bruta;
+      document.getElementById('cfgRpnp').value = c.rpnp;
+      document.getElementById('cfgEmendasIndiv').value = c.emendas_indiv;
+      document.getElementById('cfgEmendasBancada').value = c.emendas_bancada;
+      document.getElementById('cfgTransfAcs').value = c.transf_acs;
+      document.getElementById('cfgAbaterDeaPoderes').checked = !!c.abater_dea_poderes;
+      document.getElementById('cfgMscPoFilter').value = c.msc_po_filter || 'exec';
+
+      // Atualiza opções do escopo MSC
+      const sel = document.getElementById('selectMscScope');
+      const cur = sel.value || 'total';
+      sel.innerHTML = '<option value="total">Escopo: Acumulado 12 Meses (Total a)</option>';
+      STATE.slots.forEach((sl, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = 'Competência: ' + sl.full_label;
+        sel.appendChild(opt);
+      });
+      sel.value = cur;
+    }
+
+    function pctEnfTabela(ano) {
+      const t = {2023:100, 2024:90, 2025:81, 2026:72, 2027:63, 2028:54, 2029:45, 2030:36, 2031:27, 2032:18, 2033:9};
+      if (ano <= 2023) return 100;
+      if (ano >= 2034) return 0;
+      return t[ano] ?? 72;
+    }
+
+    function onChangeAnoExercicio() {
+      const ano = parseInt(document.getElementById('cfgAno').value || '2026', 10);
+      document.getElementById('cfgPctEnfPrev').value = pctEnfTabela(ano - 1);
+      document.getElementById('cfgPctEnfCur').value = pctEnfTabela(ano);
+      salvarConfigRgf1();
+    }
+
+    async function salvarConfigRgf1() {
+      const per = document.getElementById('cfgPeriodicidade').value;
+      document.getElementById('wrapMesRef').classList.toggle('hidden', per !== 'mes');
+      const payload = {
+        ano_exercicio: parseInt(document.getElementById('cfgAno').value || '2026', 10),
+        periodicidade: per,
+        mes_ref: parseInt(document.getElementById('cfgMesRef').value || '10', 10),
+        modo_dea: document.getElementById('cfgModoDea').value,
+        abater_dea_poderes: document.getElementById('cfgAbaterDeaPoderes').checked,
+        pct_enf_prev: parseFloat(document.getElementById('cfgPctEnfPrev').value || '81'),
+        pct_enf_cur: parseFloat(document.getElementById('cfgPctEnfCur').value || '72'),
+        rcl_bruta: parseFloat(document.getElementById('cfgRclBruta').value || '0'),
+        rpnp: parseFloat(document.getElementById('cfgRpnp').value || '0'),
+        emendas_indiv: parseFloat(document.getElementById('cfgEmendasIndiv').value || '0'),
+        emendas_bancada: parseFloat(document.getElementById('cfgEmendasBancada').value || '0'),
+        transf_acs: parseFloat(document.getElementById('cfgTransfAcs').value || '0'),
+        msc_po_filter: document.getElementById('cfgMscPoFilter').value,
+      };
+      const r = await fetch('/api/rgf1/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      STATE = await r.json();
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+    }
+
+    function renderTudoRgf1() {
+      if (!STATE) return;
+      syncConfigInputs();
+      document.getElementById('badgeHeaderPeriodo').textContent = STATE.periodo_titulo;
+      document.getElementById('headerPeriodoDemonstrativo').textContent = STATE.periodo_titulo;
+      document.getElementById('badgeModoDea').textContent = STATE.config.modo_dea === 'stn_dez' ? 'DEA: Regra STN (Dezembro)' : 'DEA: Execução Mensal';
+
+      const k = STATE.kpis;
+      document.getElementById('kpiBruta').textContent = fmtMoeda(k.despesa_bruta);
+      document.getElementById('kpiTrava').textContent = 'Trava L4 (L5 − L6): ' + fmtMoeda(k.trava_l4);
+      document.getElementById('kpiNaoComp').textContent = fmtMoeda(k.despesas_nao_computadas);
+      document.getElementById('kpiDtp').textContent = fmtMoeda(k.dtp);
+      document.getElementById('kpiLiquidaSub').textContent = `Líquida (a): ${fmtMoeda(k.despesa_liquida)} · RPNP (b): ${fmtMoeda(k.rpnp)}`;
+      document.getElementById('kpiPctDtp').textContent = k.pct_dtp.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+      document.getElementById('kpiLimitesSub').textContent = `Limite Máx: 49,00% (${fmtMoeda(k.limite_max_rs)})`;
+
+      renderQuadro();
+      renderLimites();
+      renderTrajetoria();
+      renderMapa();
+      renderImportacao();
+      renderMscTabela();
+    }
+
+    function renderQuadro() {
+      const thead = document.getElementById('theadQuadro');
+      const tbody = document.getElementById('tbodyQuadro');
+      thead.innerHTML = `<tr>
+        <th class="py-2.5 px-3 text-left font-semibold sticky-col bg-slate-900 min-w-[320px]">DESPESA COM PESSOAL</th>
+        ${STATE.slots.map(s => `<th class="py-2.5 px-2.5 text-right font-semibold whitespace-nowrap">${esc(s.short_label)}</th>`).join('')}
+        <th class="py-2.5 px-3 text-right font-semibold whitespace-nowrap bg-slate-800">TOTAL (ÚLT. 12M) (a)</th>
+        <th class="py-2.5 px-2.5 text-right font-semibold whitespace-nowrap bg-slate-800">RPNP (b)</th>
+      </tr>`;
+
+      const hi = { 17: 'bg-slate-100 font-bold text-slate-900', 26: 'bg-emerald-50/70 font-bold text-emerald-950', 34: 'bg-sky-50 font-bold text-slate-900 border-t-2 border-slate-300' };
+      tbody.innerHTML = STATE.quadro.map(r => {
+        const bg = hi[r.row] || (r.bold ? 'bg-slate-50/80 font-semibold text-slate-900' : 'hover:bg-slate-50 text-slate-700');
+        const pad = r.nivel === 2 ? 'pl-8' : (r.nivel === 1 ? 'pl-5' : 'pl-3');
+        const cells = r.months.map(v => `<td class="py-2 px-2.5 text-right whitespace-nowrap ${v < -0.005 ? 'text-rose-700 font-medium' : ''}">${fmtBRL(v)}</td>`).join('');
+        const rpnpTxt = r.rpnp !== null ? fmtBRL(r.rpnp) : '-';
+        return `<tr class="${bg}">
+          <td class="py-2 pr-3 ${pad} sticky-col ${hi[r.row] ? '' : 'bg-white'} border-r border-slate-200">${esc(r.label)}</td>
+          ${cells}
+          <td class="py-2 px-3 text-right font-bold whitespace-nowrap bg-slate-50 border-l border-slate-200 ${r.total < -0.005 ? 'text-rose-700' : ''}">${fmtBRL(r.total)}</td>
+          <td class="py-2 px-2.5 text-right whitespace-nowrap bg-slate-50 border-l border-slate-200">${rpnpTxt}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderLimites() {
+      const k = STATE.kpis;
+      const pct = val => k.rcl_ajustada > 0 ? ((val / k.rcl_ajustada) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-';
+      const rows = [
+        ['RECEITA CORRENTE LÍQUIDA — RCL (IV)', k.rcl_bruta, '-', false],
+        ['(-) Emendas Individuais e de Bancada + ACS', -(k.rcl_bruta - k.rcl_ajustada), '-', false],
+        ['RECEITA CORRENTE LÍQUIDA AJUSTADA (V)', k.rcl_ajustada, '100,00%', true],
+        ['DESPESA TOTAL COM PESSOAL — DTP (VI) = (III a + III b)', k.dtp, pct(k.dtp), true],
+        ['LIMITE MÁXIMO (LRF, art. 20, II, "c") — 49,00%', k.limite_max_rs, '49,00%', false],
+        ['LIMITE PRUDENCIAL (parágrafo único, art. 22) — 46,55%', k.limite_prud_rs, '46,55%', false],
+        ['LIMITE DE ALERTA (inciso II, § 1º do art. 59) — 44,10%', k.limite_alerta_rs, '44,10%', false],
+      ];
+      document.getElementById('tbodyLimites').innerHTML = rows.map(([lbl, val, p, bold]) => `
+        <tr class="${bold ? 'bg-slate-50 font-bold text-slate-900' : 'text-slate-700'}">
+          <td class="py-2 px-3">${esc(lbl)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">${fmtBRL(val)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">${p}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTrajetoria() {
+      const t = STATE.trajetoria;
+      const badge = document.getElementById('badgeTrajStatus');
+      if (STATE.kpis.rcl_ajustada <= 0) {
+        badge.textContent = 'Informe a RCL para apurar';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600';
+      } else if (t.cumprindo) {
+        badge.textContent = `✓ Abaixo do teto ${t.ano_ref} (${t.limite_ano_pct.toFixed(2)}%)`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = `⚠ Acima do teto ${t.ano_ref} (+${t.diferenca_pp.toFixed(2)} p.p.)`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-rose-100 text-rose-800';
+      }
+      document.getElementById('tbodyTrajetoria').innerHTML = t.tabela.map(row => `
+        <tr class="${row.atual ? 'bg-emerald-50 font-bold text-emerald-950' : 'text-slate-700 hover:bg-slate-50'}">
+          <td class="py-1.5 px-3 text-center">${row.ano}${row.atual ? ' ★' : ''}</td>
+          <td class="py-1.5 px-3 text-right">${row.redutor_anual_pp.toFixed(2).replace('.', ',')}%</td>
+          <td class="py-1.5 px-3 text-right">${row.limite_maximo_pct.toFixed(2).replace('.', ',')}%</td>
+          <td class="py-1.5 px-3 text-right">${fmtBRL(row.limite_maximo_rs)}</td>
+          <td class="py-1.5 px-3">${esc(row.observacao)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function secMatch(sec, filtro) {
+      if (filtro === 'todas') return true;
+      if (filtro === 'terc_nexec') return sec === 'terceirizacao' || sec === 'nao_executada';
+      if (filtro === 'deducoes_principais') return sec === 'indenizacoes' || sec === 'judiciais' || sec === 'dea';
+      return sec === filtro;
+    }
+
+    function renderMapa() {
+      if (!STATE) return;
+      const thead = document.getElementById('theadMapa');
+      const tbody = document.getElementById('tbodyMapa');
+      thead.innerHTML = `<tr>
+        <th class="py-2 px-2 text-center font-semibold">Lin</th>
+        <th class="py-2 px-3 text-left font-semibold sticky-col bg-slate-900 min-w-[280px]">Item / Fórmula</th>
+        <th class="py-2 px-3 text-left font-semibold min-w-[220px]">Especificação Comparativo</th>
+        ${STATE.slots.map(s => `<th class="py-2 px-2 text-right font-semibold whitespace-nowrap">${esc(s.short_label)}</th>`).join('')}
+        <th class="py-2 px-3 text-right font-semibold bg-slate-800 whitespace-nowrap">TOTAL 12M</th>
+      </tr>`;
+
+      const secFiltro = document.getElementById('selectMapaSecao').value;
+      const q = (document.getElementById('inputMapaBusca').value || '').trim().toLowerCase();
+      const rows = STATE.mapa.filter(m => {
+        if (!secMatch(m.sec, secFiltro)) return false;
+        if (q && !(`${m.r} ${m.b} ${m.c}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      tbody.innerHTML = rows.map(m => {
+        const bg = m.isF ? 'bg-slate-100 font-bold text-slate-900' : 'hover:bg-slate-50 text-slate-700';
+        return `<tr class="${bg}">
+          <td class="py-1.5 px-2 text-center text-slate-500">${m.r}</td>
+          <td class="py-1.5 px-3 sticky-col ${m.isF ? 'bg-slate-100' : 'bg-white'} border-r border-slate-200">${esc(m.b)}</td>
+          <td class="py-1.5 px-3 text-slate-500">${esc(m.c)}</td>
+          ${m.months.map(v => `<td class="py-1.5 px-2 text-right whitespace-nowrap ${v < -0.005 ? 'text-rose-700' : ''}">${fmtBRL(v)}</td>`).join('')}
+          <td class="py-1.5 px-3 text-right font-bold whitespace-nowrap bg-slate-50 border-l border-slate-200">${fmtBRL(m.total)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderImportacao() {
+      const grid = document.getElementById('coberturaGrid');
+      const badge = (ok, label) => `<span class="inline-block px-1 py-0.5 rounded text-[10px] font-semibold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">${label}</span>`;
+      grid.innerHTML = STATE.cobertura.map(c => `
+        <div class="border border-slate-200 rounded-lg p-2 bg-white text-center space-y-1">
+          <div class="text-[11px] font-bold text-slate-800">${esc(c.short_label)}</div>
+          <div class="flex flex-wrap justify-center gap-1">
+            ${badge(c.comp, 'Comp')}
+            ${badge(c.ieo33, '33')}
+            ${badge(c.ieo11, '11')}
+            ${badge(c.c86331, '86')}
+          </div>
+        </div>
+      `).join('');
+
+      const logEl = document.getElementById('logImportacaoRgf1');
+      if (!STATE.log_importacao.length) {
+        logEl.innerHTML = '<div class="text-slate-400 italic">Nenhum arquivo importado até o momento.</div>';
+      } else {
+        logEl.innerHTML = STATE.log_importacao.slice().reverse().map(l => `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded ${l.ok ? 'bg-white border border-slate-200' : 'bg-rose-50 border border-rose-200 text-rose-800'}">
+            <span class="font-medium">${l.ok ? '✓' : '⚠'} ${esc(l.arquivo)}</span>
+            <span class="text-slate-500">${esc(l.tipo)} · ${esc(l.competencia)} · ${esc(l.detalhe)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function uploadRgf1Files(fileList) {
+      if (!fileList || !fileList.length) return;
+      showToast(`Processando ${fileList.length} arquivo(s)...`);
+      const files = await readFilesPayload(fileList);
+      const r = await fetch('/api/rgf1/upload', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ files }) });
+      const data = await r.json();
+      if (data.erro) { showToast('Erro: ' + data.erro); return; }
+      STATE = data.state;
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+      const okCnt = data.logs.filter(x => x.ok).length;
+      showToast(`${okCnt}/${data.logs.length} arquivo(s) SIGEF importado(s).`);
+    }
+
+    async function importarPastaRgf1() {
+      const dir = document.getElementById('inputRgf1Dir').value.trim();
+      if (!dir) { showToast('Informe o caminho da pasta.'); return; }
+      showToast('Lendo relatórios da pasta...');
+      const r = await fetch('/api/rgf1/import-dir', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dir }) });
+      const data = await r.json();
+      if (data.erro) { showToast('Erro: ' + data.erro); return; }
+      STATE = data.state;
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+      const okCnt = data.logs.filter(x => x.ok).length;
+      showToast(`${okCnt}/${data.logs.length} arquivo(s) carregado(s) da pasta.`);
+    }
+
+    async function limparRgf1() {
+      const r = await fetch('/api/rgf1/clear', { method: 'POST' });
+      STATE = await r.json();
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+      showToast('Dados SIGEF zerados.');
+    }
+
+    async function uploadMscFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      showToast(`Lendo ${fileList.length} arquivo(s) MSC/SICONFI...`);
+      const files = await readFilesPayload(fileList);
+      const r = await fetch('/api/rgf1/msc/upload', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ files }) });
+      const data = await r.json();
+      if (data.erro) { showToast('Erro: ' + data.erro); return; }
+      STATE = data.state;
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+      showToast('Arquivos MSC/SICONFI processados.');
+    }
+
+    async function limparMsc() {
+      const r = await fetch('/api/rgf1/msc/clear', { method: 'POST' });
+      STATE = await r.json();
+      MSC_COMPARE_CACHE = STATE.msc_comparacao;
+      renderTudoRgf1();
+      showToast('Dados MSC/SICONFI limpos.');
+    }
+
+    async function carregarComparacaoMsc() {
+      const scope = document.getElementById('selectMscScope').value || 'total';
+      const r = await fetch('/api/rgf1/msc/compare?scope=' + encodeURIComponent(scope));
+      MSC_COMPARE_CACHE = await r.json();
+      renderMscTabela();
+    }
+
+    function renderMscTabela() {
+      const comp = MSC_COMPARE_CACHE || (STATE && STATE.msc_comparacao);
+      if (!comp) return;
+
+      const logEl = document.getElementById('logMsc');
+      if (!comp.log || !comp.log.length) {
+        logEl.innerHTML = '<div class="text-slate-400 italic">Nenhum arquivo MSC / SICONFI carregado.</div>';
+      } else {
+        logEl.innerHTML = comp.log.slice().reverse().map(l => `
+          <div class="flex justify-between px-2 py-1 rounded bg-white border border-slate-200">
+            <span class="font-medium">${l.ok ? '✓' : '⚠'} ${esc(l.arquivo)}</span>
+            <span class="text-slate-500">${esc(l.tipo)} · ${esc(l.competencia)} · ${esc(l.detalhe)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('resumoMscCompare').textContent =
+        `${comp.conciliados} linha(s) conciliada(s) · ${comp.divergentes} divergente(s) · Dif. Líquida: ${fmtMoeda(comp.diff_liquida)}`;
+
+      const soDiv = document.getElementById('chkMscSoDiv').checked;
+      const rows = comp.linhas.filter(l => !soDiv || l.status === 'divergente');
+      document.getElementById('tbodyMscCompare').innerHTML = rows.map(l => {
+        const stBadge = l.status === 'conciliado'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">✓ Conciliado</span>'
+          : (l.status === 'divergente'
+              ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">⚠ Divergente</span>'
+              : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px]">Aguardando</span>');
+        const pad = l.nivel === 2 ? 'pl-8' : (l.nivel === 1 ? 'pl-5' : 'pl-3');
+        return `<tr class="${l.bold ? 'bg-slate-50 font-semibold text-slate-900' : 'text-slate-700'}">
+          <td class="py-2 pr-3 ${pad}">${esc(l.label)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">${fmtBRL(l.sigef)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">${fmtBRL(l.msc)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap ${Math.abs(l.diff) > 0.01 ? 'text-rose-700 font-semibold' : ''}">${fmtBRL(l.diff)}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">${l.pct.toFixed(2).replace('.', ',')}%</td>
+          <td class="py-2 px-3 text-center whitespace-nowrap">${stBadge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ==================== RREO ====================
+    async function executarRreo(refresh) {
+      if (refresh) showToast('Executando apuração RREO RN pela MSC...');
+      const r = await fetch('/api/rreo/validar' + (refresh ? '?refresh=1' : ''));
+      const data = await r.json();
+      const aviso = document.getElementById('rreoAviso');
+      const cont = document.getElementById('rreoConteudo');
+      if (!data.disponivel) {
+        aviso.textContent = data.mensagem || 'Dados de RREO não encontrados.';
+        aviso.classList.remove('hidden');
+        cont.classList.add('hidden');
+        return;
+      }
+      aviso.classList.add('hidden');
+      cont.classList.remove('hidden');
+      document.getElementById('rreoKpiExatas').textContent = `${data.total.exatas} / ${data.total.comparadas}`;
+      document.getElementById('rreoKpiPct').textContent = data.total.pct.toFixed(2).replace('.', ',') + '%';
+      document.getElementById('rreoKpiDiv').textContent = String(data.total.div);
+
+      document.getElementById('tbodyRreoPlacar').innerHTML = data.anexos.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-medium text-slate-900">${esc(a.nome)}</td>
+          <td class="py-2 px-3 text-right">${a.exatas}</td>
+          <td class="py-2 px-3 text-right">${a.comparadas}</td>
+          <td class="py-2 px-3 text-right font-bold ${a.pct === 100 ? 'text-emerald-700' : 'text-amber-700'}">${a.pct.toFixed(2).replace('.', ',')}%</td>
+          <td class="py-2 px-3 text-right ${a.div > 0 ? 'text-rose-700 font-semibold' : ''}">${a.div}</td>
+          <td class="py-2 px-3 text-right text-slate-500">${a.aus}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tbodyRreoDivs').innerHTML = data.divergencias.length
+        ? data.divergencias.map(d => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-1.5 px-3 text-slate-600">${esc(d.anexo)}</td>
+            <td class="py-1.5 px-3 font-medium">${esc(d.conta)}</td>
+            <td class="py-1.5 px-3 text-slate-500">${esc(d.coluna)}</td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap">${fmtBRL(d.msc)}</td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap">${fmtBRL(d.publicado)}</td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap text-rose-700 font-semibold">${fmtBRL(d.diferenca)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="py-4 text-center text-emerald-700 font-medium">Nenhuma divergência encontrada!</td></tr>';
+    }
+
+    // ==================== SICONFI (.xls) ====================
+    async function carregarSiconfiState() {
+      const r = await fetch('/api/siconfi/state');
+      SICONFI_STATE = await r.json();
+      renderSiconfiEstado();
+    }
+
+    async function uploadSiconfiFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      showToast(`Lendo ${fileList.length} rascunho(s) SICONFI...`);
+      const files = await readFilesPayload(fileList);
+      const r = await fetch('/api/siconfi/upload', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ files }) });
+      const data = await r.json();
+      if (data.erro) { showToast('Erro: ' + data.erro); return; }
+      SICONFI_STATE = data.state;
+      renderSiconfiEstado();
+      showToast(`${SICONFI_STATE.docs.length} rascunho(s) carregado(s).`);
+    }
+
+    async function limparSiconfi() {
+      const r = await fetch('/api/siconfi/clear', { method: 'POST' });
+      SICONFI_STATE = await r.json();
+      renderSiconfiEstado();
+      showToast('Rascunhos SICONFI limpos.');
+    }
+
+    async function gerarSiconfi() {
+      const pasta = document.getElementById('inputSiconfiPastaSaida').value.trim();
+      const r = await fetch('/api/siconfi/gerar', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ pasta_saida: pasta }) });
+      const data = await r.json();
+      if (data.erro) { showToast('Erro: ' + data.erro); return; }
+      SICONFI_STATE = data;
+      renderSiconfiEstado();
+      showToast('Demonstrativos gerados com sucesso.');
+    }
+
+    function renderSiconfiEstado() {
+      if (!SICONFI_STATE) return;
+      if (!document.getElementById('inputSiconfiPastaSaida').value) {
+        document.getElementById('inputSiconfiPastaSaida').value = SICONFI_STATE.pasta_saida || '';
+      }
+      document.getElementById('tbodySiconfiDocs').innerHTML = SICONFI_STATE.docs.length
+        ? SICONFI_STATE.docs.map(d => `
+          <tr>
+            <td class="py-1.5 px-3">${esc(d.tipo)}</td>
+            <td class="py-1.5 px-3 text-center">${esc(d.exercicio)}</td>
+            <td class="py-1.5 px-3 text-center">${esc(d.periodo)}</td>
+            <td class="py-1.5 px-3">${esc((d.anexos || []).join(', '))}</td>
+            <td class="py-1.5 px-3 text-slate-600">${esc(d.arquivo)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="py-3 text-center text-slate-400 italic">Nenhum rascunho carregado.</td></tr>';
+
+      const rs = SICONFI_STATE.resumo || { erro: 0, alerta: 0 };
+      document.getElementById('resumoSiconfiAchados').textContent = `${rs.erro} erro(s) · ${rs.alerta} alerta(s) · ${SICONFI_STATE.achados.length} achado(s)`;
+      const soErros = document.getElementById('chkSiconfiSoErros').checked;
+      const lista = SICONFI_STATE.achados.filter(a => !soErros || a.severidade === 'erro');
+      document.getElementById('tbodySiconfiAchados').innerHTML = lista.length
+        ? lista.map(a => `
+          <tr class="${a.severidade === 'erro' ? 'text-rose-800 bg-rose-50/40' : 'text-amber-800'}">
+            <td class="py-1.5 px-3 text-center font-bold">${esc(a.severidade.toUpperCase())}</td>
+            <td class="py-1.5 px-3">${esc(a.anexo)}</td>
+            <td class="py-1.5 px-3">${esc(a.bloco)}</td>
+            <td class="py-1.5 px-3">${esc(a.linha)}</td>
+            <td class="py-1.5 px-3">${esc(a.regra)}</td>
+            <td class="py-1.5 px-3">${esc(a.mensagem)}</td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap">${a.esperado !== null ? fmtBRL(a.esperado) : '-'}</td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap">${a.encontrado !== null ? fmtBRL(a.encontrado) : '-'}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="8" class="py-3 text-center text-slate-400 italic">Nenhum achado exibido.</td></tr>';
+
+      const boxOut = document.getElementById('boxSiconfiSaida');
+      const listOut = document.getElementById('listaSiconfiSaida');
+      if (SICONFI_STATE.resultados && SICONFI_STATE.resultados.length) {
+        boxOut.classList.remove('hidden');
+        listOut.innerHTML = SICONFI_STATE.resultados.map(x => `
+          <div>• <strong>${esc(x.anexo)}</strong> (${esc(x.status)}): ${esc((x.arquivos || []).join(' | ') || x.mensagem || '')}</div>
+        `).join('');
+      } else {
+        boxOut.classList.add('hidden');
+      }
+    }
+
+    // Drag-and-drop na área de upload SIGEF
+    const dz = document.getElementById('dropZoneRgf1');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('border-emerald-500', 'bg-emerald-50/60'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('border-emerald-500', 'bg-emerald-50/60'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+      if (e.dataTransfer && e.dataTransfer.files) uploadRgf1Files(e.dataTransfer.files);
+    });
+
+    carregarEstadoRgf1();
+  </script>
+</body>
+</html>

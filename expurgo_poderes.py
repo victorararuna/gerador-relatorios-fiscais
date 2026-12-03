@@ -111,6 +111,21 @@ def ler_mes(arquivo: str) -> dict:
                 continue
             fonte = elemento = None
             total_050 = patr_050 = 0.0
+            subacao_cands = []
+            if bloco["linhas"]:
+                _, prim_itens = bloco["linhas"][0]
+                nums_prim = [i for i in prim_itens if RE_NUMERO.match(i.texto.strip())]
+                if nums_prim:
+                    subacao_cands.append(_num(min(nums_prim, key=lambda i: abs(i.x - x_liq)).texto.strip()))
+                elif len(nums_prim) == 0:
+                    txt_prim = " ".join(i.texto for i in prim_itens)
+                    todos_nums = re.findall(r"-?\d{1,3}(?:\.\d{3})*,\d{2}", txt_prim)
+                    if len(todos_nums) >= 4:
+                        subacao_cands.extend([_num(todos_nums[-4]), _num(todos_nums[-3])])
+                    elif len(todos_nums) >= 3:
+                        subacao_cands.append(_num(todos_nums[-3]))
+
+            registros_bloco = []
             for y, itens in bloco["linhas"]:
                 primeiro = itens[0].texto.strip() if itens else ""
                 numeros = [i for i in itens if RE_NUMERO.match(i.texto.strip())]
@@ -124,18 +139,38 @@ def ler_mes(arquivo: str) -> dict:
                 me = RE_ELEMENTO.match(primeiro)
                 if me:
                     elemento = me.group(1)
-                if elemento is None:
+                    if len(numeros) >= 3:
+                        alvo = min(numeros, key=lambda i: abs(i.x - x_liq))
+                        valor = _num(alvo.texto.strip())
+                        registros_bloco.append([elemento, fonte or "", valor])
+                        elemento = None
                     continue
-                if len(numeros) < 3:
-                    continue
-                alvo = min(numeros, key=lambda i: abs(i.x - x_liq))
-                valor = _num(alvo.texto.strip())
+                if elemento is not None and len(numeros) >= 3:
+                    alvo = min(numeros, key=lambda i: abs(i.x - x_liq))
+                    valor = _num(alvo.texto.strip())
+                    registros_bloco.append([elemento, fonte or "", valor])
+                    elemento = None
+
+            # Conciliação automática de sinal de estornos omitidos pelo PDF (ex.: Fev/2026 MPRN -17.144,40)
+            if subacao_cands and registros_bloco:
+                soma_recs = round(sum(r[2] for r in registros_bloco), 2)
+                if not any(abs(soma_recs - c) <= 0.05 for c in subacao_cands):
+                    for c in subacao_cands:
+                        diff = round(soma_recs - c, 2)
+                        if diff > 0.01:
+                            for rec in registros_bloco:
+                                if rec[2] > 0 and abs(rec[2] * 2 - diff) <= 0.05:
+                                    rec[2] = -abs(rec[2])
+                                    break
+                            break
+
+            for elemento, fonte_rec, valor in registros_bloco:
                 # bloco identificado pelo código: aposentadorias e patronal
                 # bloco identificado pela descrição: pensões dos pensionistas
                 if origem == "codigo":
-                    if elemento == "31.90.01" and (fonte or "").startswith("0.8.00"):
+                    if elemento == "31.90.01" and fonte_rec.startswith("0.8.00"):
                         saida[poder]["aposentadorias"] += valor
-                    elif elemento == "31.91.13" and (fonte or "").startswith("0.5.00"):
+                    elif elemento == "31.91.13" and fonte_rec.startswith("0.5.00"):
                         patr_050 += valor
                     elif elemento == "31.90.92":
                         saida[poder]["exerc_ant"] += valor
@@ -143,16 +178,16 @@ def ler_mes(arquivo: str) -> dict:
                         saida[poder]["indeniz"] += valor
                 elif origem == "pensao_esp":
                     # pensões especiais e montepio do IPERN: Tesouro + RPPS
-                    if elemento == "31.90.03" and (fonte or "").startswith(("0.5.00", "0.8.04")):
+                    if elemento == "31.90.03" and fonte_rec.startswith(("0.5.00", "0.8.04")):
                         saida[poder]["pensoes"] += valor
-                        if (fonte or "").startswith("0.8.04"):
+                        if fonte_rec.startswith("0.8.04"):
                             saida[poder]["pensoes_rpps"] += valor
                     elif elemento == "31.90.92":
                         # DEA de pensões (MAPA linhas 234, 239 e 244)
                         saida[poder]["pensoes"] += valor
-                elif elemento == "31.90.03" and (fonte or "").startswith(("0.5.00", "0.8.00", "0.8.04")):
+                elif elemento == "31.90.03" and fonte_rec.startswith(("0.5.00", "0.8.00", "0.8.04")):
                     saida[poder]["pensoes"] += valor
-                    if (fonte or "").startswith(("0.8.00", "0.8.04")):
+                    if fonte_rec.startswith(("0.8.00", "0.8.04")):
                         saida[poder]["pensoes_rpps"] += valor
                 elif elemento == "31.90.92" and origem == "texto":
                     # DEA de pensões nos blocos da UG 162233 (linhas 234 e 244)
@@ -165,10 +200,9 @@ def ler_mes(arquivo: str) -> dict:
     return saida
 
 
-#: Estornos que o IEO imprime como valor positivo. Quando o "Disponível" fica
-#: maior que o "Atualizado", o empenho foi cancelado — o manual registra o caso
-#: do MPRN em fevereiro/2026 (-R$ 17.144,40 na fonte 0.8.00).
-ESTORNOS = {("Fevereiro", "MPRN"): -17144.40}
+#: Estornos que o IEO imprime como valor positivo. Mantido como fallback
+#: caso algum PDF traga bloco sem linha totalizadora de subação.
+ESTORNOS: dict = {}
 
 
 def ler_periodo(mes: str) -> dict:

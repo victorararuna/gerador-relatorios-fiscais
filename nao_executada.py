@@ -51,18 +51,21 @@ def _num(t: str) -> float:
     return float(t.replace(".", "").replace(",", "."))
 
 
-def ler_movimentos() -> dict:
+def ler_movimentos(pasta: str | None = None) -> dict:
     """(conta, mês) -> (movimento devedor, movimento credor)."""
     import leitor_pdf as LP
 
+    raiz = pasta or BASE
     saida = {}
-    for arq in sorted(glob.glob(os.path.join(BASE, "Relatorio_13112026*.pdf"))):
+    for arq in sorted(glob.glob(os.path.join(raiz, "Relatorio_*.pdf"))):
         texto = re.sub(r"\s+", " ", " ".join(p.texto() for p in LP.ler_pdf(arq)))
         m_conta = re.search(r"Conta Contábil\s*(8\.6\.3\.3\.1\.\d\d\.00\.00)", texto)
         m_mes = re.search(r"M[êe]s Refer[êe]ncia\s+(" + "|".join(MESES) + r")", texto)
         if not m_conta or not m_mes:
-            continue  # relatórios de abertura
+            continue  # relatórios de abertura ou outro relatório
         m = re.search(r"Saldo\s+(" + NUM + r")\s+(" + NUM + r")\s+(" + NUM + r")", texto)
+        if not m:
+            m = re.search(r"Mov\.?\s*Credor\s+Saldo\s+(?:[A-Za-z]+\s+)?(" + NUM + r")\s+(" + NUM + r")\s+(" + NUM + r")", texto)
         if not m:
             continue
         saida[(m_conta.group(1), m_mes.group(1))] = (_num(m.group(1)), _num(m.group(2)))

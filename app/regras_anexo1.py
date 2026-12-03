@@ -61,10 +61,10 @@ def validar(valores: Dict[str, float],
         bruto, v.get("I", bruto)))
 
     ii = _soma(v.get("indenizacoes"), v.get("judiciais"), v.get("exerc_ant"),
-               v.get("vinculados"), v.get("enfermagem"))
+               v.get("vinculados"), v.get("acs"), v.get("enfermagem"))
     r.append(Resultado(
         "ES1016", "II = Indenizações + Decisão Judicial + Exercícios Anteriores "
-                  "+ Vinculados + Piso do Enfermeiro", ii, v.get("II", ii)))
+                  "+ Vinculados + ACS + Piso do Enfermeiro", ii, v.get("II", ii)))
 
     r.append(Resultado("ED1002", "III = I - II",
                        _soma(v.get("I"), -v.get("II")), v.get("III", 0.0)))

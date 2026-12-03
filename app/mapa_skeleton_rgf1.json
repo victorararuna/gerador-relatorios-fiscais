@@ -1,0 +1,2698 @@
+[
+  {
+    "r": 4,
+    "b": "OBRIGAÇÕES PATRONAIS; INATIVOS E PENSIONISTAS DOS PODERES (VERIFICAÇÃO)",
+    "c": "",
+    "sec": "bruta_verif",
+    "isF": true,
+    "lvl": 2
+  },
+  {
+    "r": 5,
+    "b": "GND 31 SIGEF",
+    "c": "",
+    "sec": "bruta_verif",
+    "isF": true,
+    "lvl": 2
+  },
+  {
+    "r": 6,
+    "b": "DESPESA BRUTA COM PESSOAL (I)",
+    "c": "",
+    "sec": "bruta_verif",
+    "isF": true,
+    "lvl": 2
+  },
+  {
+    "r": 7,
+    "b": "Pessoal Ativo",
+    "c": "",
+    "sec": "bruta_verif",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 8,
+    "b": "Vencimentos, Vantagens e Outras Despesas Variáveis",
+    "c": "",
+    "sec": "vencimentos",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 9,
+    "b": "31.XX.04.00",
+    "c": "CONTRATAÇÃO POR TEMPO DETERMINADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 10,
+    "b": "(-) 31.90.04.15",
+    "c": "OBRIGAÇÕES PATRONAIS - CONTRATO TEMPORARIO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 11,
+    "b": "31.XX.08.00",
+    "c": "OUTROS BENEFÍCIOS ASSISTENCIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 12,
+    "b": "31.XX.11.00",
+    "c": "VENCIMENTOS E VANTAGENS FIXAS - PESSOAL CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 13,
+    "b": "31.XX.12.00",
+    "c": "VENCIMENTOS E VANTAGENS FIXAS - PESSOAL MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 14,
+    "b": "31.XX.16.00",
+    "c": "OUTRAS DESPESAS VARIÁVEIS - PESSOAL CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 15,
+    "b": "31.XX.17.00",
+    "c": "OUTRAS DESPESAS VARIÁVEIS - PESSOAL MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 16,
+    "b": "31.XX.41.00",
+    "c": "CONTRIBUIÇÕES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 17,
+    "b": "31.XX.67.00",
+    "c": "DEPÓSITOS COMPULSÓRIOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 18,
+    "b": "31.XX.96.00",
+    "c": "RESSARCIMENTO DE DESPESAS DE PESSOAL REQUISITADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 19,
+    "b": "31.XX.99.00",
+    "c": "ELEMENTO GENÉRICO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 20,
+    "b": "31.20.00.00",
+    "c": "TRANSFERÊNCIAS À UNIÃO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 21,
+    "b": "31.22.00.00",
+    "c": "EXECUÇÃO ORÇAMENTÁRIA DELEGADA À UNIÃO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 22,
+    "b": "31.31.00.00",
+    "c": "TRANSFERÊNCIAS A ESTADOS E AO DISTRITO FEDERAL - FUNDO A FUNDO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 23,
+    "b": "31.32.00.00",
+    "c": "EXECUÇÃO ORÇAMENTÁRIA DELEGADA A ESTADOS E AO DISTRITO FEDERAL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 24,
+    "b": "31.35.00.00",
+    "c": "TRANSFERÊNCIAS FUNDO A FUNDO AOS ESTADOS E AO DISTRITO FEDERAL À CONTA DE RECURSOS DE QUE TRATAM OS §§ 1º E 2º DO ART. 24 DA LEI COMPLEMENTAR Nº 141, DE 2012  - RESTOS A PAGAR CANCELADOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 25,
+    "b": "31.36.00.00",
+    "c": "TRANSFERÊNCIAS FUNDO A FUNDO AOS ESTADOS E AO DISTRITO FEDERAL À CONTA DE RECURSOS DE QUE TRATA O ART. 25 DA LEI COMPLEMENTAR Nº 141, DE 2012  - DIFERENÇA DO MÍNIMO NÃO APLICADO EM EXERCÍCIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 26,
+    "b": "31.40.00.00",
+    "c": "TRANSFERÊNCIAS A MUNICÍPIOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 27,
+    "b": "31.41.00.00",
+    "c": "TRANSFERÊNCIAS A MUNICÍPIOS - FUNDO A FUNDO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 28,
+    "b": "31.42.00.00",
+    "c": "EXECUÇÃO ORÇAMENTÁRIA DELEGADA A MUNICÍPIOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 29,
+    "b": "31.45.00.00",
+    "c": "TRANSFERÊNCIAS FUNDO A FUNDO AOS MUNICÍPIOS À CONTA DE RECURSOS DE QUE TRATAM OS §§ 1º E 2º DO ART. 24 DA LEI COMPLEMENTAR Nº 141, DE 2012 -RESTOS A PAGAR CANCELADOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 30,
+    "b": "31.46.00.00",
+    "c": "TRANSFERÊNCIAS FUNDO A FUNDO AOS MUNICÍPIOS À CONTA DE RECURSOS DE QUE TRATA O ART. 25 DA LEI COMPLEMENTAR Nº 141, DE 2012  - DIFERENÇA DO MÍNIMO NÃO APLICADO EM EXERCÍCIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 31,
+    "b": "31.50.00.00",
+    "c": "TRANSFERÊNCIAS A INSTITUIÇÕES PRIVADAS SEM FINS LUCRATIVOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 32,
+    "b": "31.60.00.00",
+    "c": "TRANSFERÊNCIAS A INSTITUIÇÕES PRIVADAS COM FINS LUCRATIVOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 33,
+    "b": "31.67.00.00",
+    "c": "EXECUÇÃO DE CONTRATO DE PARCERIA PÚBLICO-PRIVADA - PPP",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 34,
+    "b": "31.71.00.00",
+    "c": "TRANSFERÊNCIAS A CONSÓRCIOS PÚBLICOS MEDIANTE CONTRATO DE RATEIO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 35,
+    "b": "31.72.00.00",
+    "c": "EXECUÇÃO ORÇAMENTÁRIA DELEGADA A CONSÓRCIOS PÚBLICOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 36,
+    "b": "31.73.00.00",
+    "c": "TRANSFERÊNCIAS A CONSÓRCIOS PÚBLICOS MEDIANTE CONTRATO DE RATEIO À CONTA DE RECURSOS DE QUE TRATAM OS §§ 1º E 2º DO ART. 24 DA LEI COMPLEMENTAR Nº 141, DE 2012.",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 37,
+    "b": "31.74.00.00",
+    "c": "TRANSFERÊNCIAS A CONSÓRCIOS PÚBLICOS MEDIANTE CONTRATO DE RATEIO À CONTA DE RECURSOS DE QUE TRATA O ART. 25 DA LEI COMPLEMENTAR Nº 141, DE 2012.",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 38,
+    "b": "31.75.00.00",
+    "c": "TRANSFERÊNCIAS A INSTITUIÇÕES MULTIGOVERNAMENTAIS À CONTA DE RECURSOS DE QUE TRATAM OS §§ 1º E 2º DO ART. 24 DA LEI COMPLEMENTAR Nº 141, DE 2012 - RESTOS A PAGAR CANCELADOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 39,
+    "b": "31.76.00.00",
+    "c": "TRANSFERÊNCIAS A INSTITUIÇÕES MULTIGOVERNAMENTAIS À CONTA DE RECURSOS DE QUE TRATA O ART. 25 DA LEI COMPLEMENTAR Nº 141, DE 2012  - DIFERENÇA DO MÍNIMO NÃO APLICADO EM EXERCÍCIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 40,
+    "b": "31.90.91.01",
+    "c": "PRECATORIOS - ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 41,
+    "b": "31.90.91.02",
+    "c": "PRECATORIOS - ATIVO MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 42,
+    "b": "31.90.91.08",
+    "c": "SENTENCA JUDICIAL - ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 43,
+    "b": "31.90.91.11",
+    "c": "SENTENCA JUDICIAL - ATIVO MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 44,
+    "b": "31.90.91.14",
+    "c": "SENT.JUD.NAO TRANS JULG ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 45,
+    "b": "31.90.91.17",
+    "c": "SENT.JUD.NAO TRANS.JULG ATIVO MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 46,
+    "b": "31.90.91.20",
+    "c": "DEPÓSITOS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 47,
+    "b": "31.90.91.25",
+    "c": "HONORARIOS SUCUMBENCIAIS DE PRECATORIOS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 48,
+    "b": "31.90.91.26",
+    "c": "SENTENCA JUDICIAL DE PEQ VALOR - ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 49,
+    "b": "31.90.91.27",
+    "c": "SENTENÇA JUDICIAL DE PEQ VALOR - ATIVO MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 50,
+    "b": "31.90.91.40",
+    "c": "Acordos Judiciais (anterior últ. 12 meses)",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 51,
+    "b": "31.90.91.41",
+    "c": "Decisão Judicial (anterior últ. 12 meses)",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 52,
+    "b": "31.90.91.45",
+    "c": "Decisão Judicial (últimos 12 meses)",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 53,
+    "b": "31.90.91.97",
+    "c": "OUTROS PRECATÓRIOS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 54,
+    "b": "31.90.91.99",
+    "c": "OUTRAS SENTENCAS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 55,
+    "b": "31.90.92.04",
+    "c": "CONTRATACAO POR TEMPO DETERMINADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 56,
+    "b": "31.90.92.11",
+    "c": "VENCIMENTOS E VANTAGENS FIXAS - PESSOAL CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 57,
+    "b": "31.90.92.12",
+    "c": "VENCIMENTOS E VANTAGENS FIXAS-PESSOAL MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 58,
+    "b": "31.90.92.16",
+    "c": "OUTRAS DESPESAS VARIAVEIS - PESSOAL CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 59,
+    "b": "31.90.92.17",
+    "c": "OUTRAS DESPESAS VARIAVEIS - PESSOAL MILITAR",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 60,
+    "b": "31.90.92.20",
+    "c": "Decimo Terceiro de exercicio anterior - Servidor Civil",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 61,
+    "b": "31.90.92.21",
+    "c": "Férias de exercicio anterior - Servidor Civil",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 62,
+    "b": "31.90.92.47",
+    "c": "Abono de Permanênicia - Pessoal Civil",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 63,
+    "b": "31.90.92.87",
+    "c": "Parcelamento Tributos Federais Renegociados - Lei Federal n. 11.941/2009",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 64,
+    "b": "31.90.92.89",
+    "c": "Parcelamento PASEP - MP 574/2012",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 65,
+    "b": "31.90.92.91",
+    "c": "Sentenças Judiciais de Exercícios Anteriores",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 66,
+    "b": "31.90.92.93",
+    "c": "Indenizações e Restituições Geral",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 67,
+    "b": "31.90.92.94",
+    "c": "INDENIZACOES E RESTITUICOES TRABALHISTAS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 68,
+    "b": "31.90.92.96",
+    "c": "RESSARCIMENTO DE DESPESAS COM PESSOAL REQUISITADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 69,
+    "b": "31.90.92.98",
+    "c": "INDENIZAÇÕES POR DEMISSÃO E COM PROGRAMAS DE INCENTIVOS À DEMISSÃO VOLUNTÁRIA - TRAB. ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 70,
+    "b": "31.90.92.99",
+    "c": "OUTRAS DESPESAS DE EXERCICIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 71,
+    "b": "31.90.93.01",
+    "c": "Ajuda de Custo - Pessoal Civil",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 72,
+    "b": "31.90.94.01",
+    "c": "INDENIZACOES E RESTITUICOES TRAB. ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 73,
+    "b": "31.90.94.02",
+    "c": "INDENIZACOES E RESTITUICOES TRAB. ATIVO MIL.",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 74,
+    "b": "31.90.94.07",
+    "c": "Indenizações por Demissão de Servidor ou Empregado",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 75,
+    "b": "31.90.94.09",
+    "c": "Férias - Abono Pecuniário",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 76,
+    "b": "31.90.94.10",
+    "c": "Indenização de Férias não Gozadas - RPPS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 77,
+    "b": "31.90.94.11",
+    "c": "Licença Prêmio Convertida em Pecúnia",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 78,
+    "b": "31.90.94.12",
+    "c": "Inden. de Férias não Gozadas e 13 proporcional - Cargos Comis. Exon. - RGPS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 79,
+    "b": "31.90.94.14",
+    "c": "COMPENSACAO PECUNIÁRIA - LEI 7.963/1989",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 80,
+    "b": "31.90.94.15",
+    "c": "IND.LIC.ESP(MP 2215-10/2001 E LEI 10486/2002)",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 81,
+    "b": "31.90.94.98",
+    "c": "INDENIZAÇÕES POR DEMISSÃO E COM PROGRAMAS DE INCENTIVOS À DEMISSÃO VOLUNTÁRIA - TRAB. ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 82,
+    "b": "31.90.94.99",
+    "c": "OUTRAS INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 83,
+    "b": "31.91.91.99",
+    "c": "OUTRAS SENTENCAS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 84,
+    "b": "31.91.92.04",
+    "c": "CONTRATAÇÃO POR TEMPO DETERMINADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 85,
+    "b": "31.91.92.91",
+    "c": "SENTENCAS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 86,
+    "b": "31.91.92.96",
+    "c": "RESSARCIMENTO DE DESPESAS COM PESSOAL REQUISITADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 87,
+    "b": "31.91.92.98",
+    "c": "INDENIZAÇÕES POR DEMISSÃO E COM PROGRAMAS DE INCENTIVOS À DEMISSÃO VOLUNTÁRIA - TRAB. ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 88,
+    "b": "31.91.92.99",
+    "c": "OUTRAS DESPESAS DE EXERCICIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 89,
+    "b": "31.91.94.98",
+    "c": "INDENIZAÇÕES POR DEMISSÃO E COM PROGRAMAS DE INCENTIVOS À DEMISSÃO VOLUNTÁRIA - TRAB. ATIVO CIVIL",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 90,
+    "b": "31.91.94.99",
+    "c": "OUTRAS INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 91,
+    "b": "31.92.00.00",
+    "c": "APLICAÇÃO DIRETA DE RECURSOS  RECEBIDOS DE OUTROS ENTES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 92,
+    "b": "31.93.00.00",
+    "c": "APLICAÇÃO DIRETA DECORRENTE DE OPERAÇÃO DE ÓRGÃOS, FUNDOS E ENTIDADES INTEGRANTES DOS ORÇAMENTOS FISCAL E DA SEGURIDADE SOCIAL COM CONSÓRCIO PÚBLICO DO QUAL O ENTE PARTICIPE",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 93,
+    "b": "31.94.00.00",
+    "c": "APLICAÇÃO DIRETA DECORRENTE DE OPERAÇÃO DE ÓRGÃOS, FUNDOS E ENTIDADES INTEGRANTES DOS ORÇAMENTOS FISCAL E DA SEGURIDADE SOCIAL COM CONSÓRCIO PÚBLICO DO QUAL O ENTE NÃO PARTICIPE",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 94,
+    "b": "31.95.91.00",
+    "c": "SENTENÇAS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 95,
+    "b": "31.95.92.00",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 96,
+    "b": "31.95.94.00",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 97,
+    "b": "31.96.91.00",
+    "c": "SENTENÇAS JUDICIAIS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 98,
+    "b": "31.96.92.00",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 99,
+    "b": "31.96.94.00",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 100,
+    "b": "31.99.00.00",
+    "c": "MODALIDADE GENÉRICA",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 101,
+    "b": "33.90.04.00",
+    "c": "CONTRATAÇÃO POR TEMPO DETERMINADO",
+    "sec": "vencimentos",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 102,
+    "b": "Obrigações Patronais",
+    "c": "",
+    "sec": "patronais",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 103,
+    "b": "31.XX.07.00",
+    "c": "CONTRIBUIÇÃO A ENTIDADES FECHADAS DE PREVIDÊNCIA",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 104,
+    "b": "31.90.13.01",
+    "c": "Fundo de Garantia por Tempo de Serviço - FGTS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 105,
+    "b": "31.90.13.02",
+    "c": "Contribuições Previdenciárias - INSS - RGPS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 106,
+    "b": "31.90.13.03",
+    "c": "FGTS - 13º Salário",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 107,
+    "b": "31.90.13.05",
+    "c": "Contribuição para Previdência Complementar",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 108,
+    "b": "31.90.13.09",
+    "c": "Contribuições Previdenciáriais - RPPS F. Financeiro- Ativo- Civil - Poder Executivo",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 109,
+    "b": "31.90.13.17",
+    "c": "NATALPREV",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 110,
+    "b": "31.90.13.18",
+    "c": "Contribuições a Outros Fundos de Previdência - Estados",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 111,
+    "b": "31.90.13.19",
+    "c": "Contribuições a Outros Fundos de Previdência - Municípios",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 112,
+    "b": "31.90.13.26",
+    "c": "FGTS Juros e Multas",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 113,
+    "b": "31.90.13.27",
+    "c": "INSS Multas e juros",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 114,
+    "b": "31.90.13.30",
+    "c": "Contribuição para o PIS/PASEP - Folha de Pagamento - RPPS CIVIL",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 115,
+    "b": "31.90.13.32",
+    "c": "Contribuição para o PIS/PASEP - Folha de Pagamento - RGPS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 116,
+    "b": "31.90.13.34",
+    "c": "Contribuições Previdenciárias - RGPS - 13 Salário",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 117,
+    "b": "31.90.13.38",
+    "c": "Multas e juros obrigações patronais",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 118,
+    "b": "31.90.13.99",
+    "c": "Outras Obrigações Patronais - RGPS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 119,
+    "b": "31.90.04.15",
+    "c": "OBRIGAÇÕES PATRONAIS - CONTRATO TEMPORARIO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 120,
+    "b": "31.90.92.07",
+    "c": "CONTRIB. A ENTIDADES FECHADAS DE PREVIDENCIA",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 121,
+    "b": "31.90.92.05*inativada",
+    "c": "Outros Benefícios Previdenciários do Servidor ou do Militar",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 122,
+    "b": "31.90.92.13",
+    "c": "OBRIGACOES PATRONAIS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 123,
+    "b": "31.90.92.18",
+    "c": "FGTS Despesa de Exercícios Anteriores",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 124,
+    "b": "31.91.13.03",
+    "c": "Contribuições Previdenciárias - RPPS - F.Previdenciário - Ativo - P.Civil",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 125,
+    "b": "31.91.13.09",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Ativo - P.Civil - Poder Executivo",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 126,
+    "b": "31.91.13.11",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Poder Executivo",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 127,
+    "b": "31.91.13.13",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Poder Execut",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 128,
+    "b": "31.91.13.21",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - Executivo",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 129,
+    "b": "31.91.13.22",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - Assembleia",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 130,
+    "b": "31.91.13.23",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - TCE",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 131,
+    "b": "31.91.13.24",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - TJ",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 132,
+    "b": "31.91.13.25",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - MP",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 133,
+    "b": "31.91.13.43",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Assembleia Legis",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 134,
+    "b": "31.91.13.44",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Tribunal de Cont",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 135,
+    "b": "31.91.13.45",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Tribunal de Just",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 136,
+    "b": "31.91.13.46",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Defensoria Públi",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 137,
+    "b": "31.91.13.48",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Ministério Públi",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 138,
+    "b": "31.91.13.49",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Assembleia L",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 139,
+    "b": "31.91.13.50",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Tribunal de",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 140,
+    "b": "31.91.13.51",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Tribunal de",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 141,
+    "b": "31.91.13.53",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Ministério P",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 142,
+    "b": "31.91.13.70",
+    "c": "Contrib. Previd.- RPPS - Fundo Financeiro - P.Civil Inativo - Executivo - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 143,
+    "b": "31.91.13.71",
+    "c": "Contrib Previd - RPPS - Fun. Financ - P.Civil Pensionistas - Assembleia - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 144,
+    "b": "31.91.13.72",
+    "c": "Contrib. Previd. - RPPS - Fundo Financeiro - P.Civil Pensionistas - TCE - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 145,
+    "b": "31.91.13.73",
+    "c": "Contrib. Previd. - RPPS - Fundo Financeiro - P.Civil Pensionistas - TJRN - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 146,
+    "b": "31.91.13.75",
+    "c": "Contrib. Previd.- RPPS - Fun. Finan. - P.Civil Pensionistas - MPRN - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 147,
+    "b": "31.91.13.76",
+    "c": "Contrib Previd - RPPS - Fun. Financ - P.Civil Pensionistas - Executivo - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 148,
+    "b": "31.91.91.51",
+    "c": "OBRIGACOES PATRONAIS DE PRECATORIOS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 149,
+    "b": "31.91.91.52",
+    "c": "OBRIGACOES PATRONAIS - SENT.JUD.PEQUENO VALOR",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 150,
+    "b": "31.91.91.53",
+    "c": "OBRIGACOES PATRONAIS SENT.JUD.-PESSOAL CIVIL",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 151,
+    "b": "31.91.91.54",
+    "c": "OBRIGACOES PATRONAIS SENT.JUD.-PESSOAL MILITAR",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 152,
+    "b": "31.91.92.05",
+    "c": "CONTRIBUICOES PREVIDENCIARIAS - RPPS - PESSOAL ATIVO DO PLANO PREVIDENCIÁRIO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 153,
+    "b": "31.91.92.06",
+    "c": "CONTRIBUICOES PREVIDENCIARIAS - RPPS - PESSOAL INATIVO E PENSIONISTA DO PLANO PREVIDENCIÁRIO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 154,
+    "b": "31.91.92.07",
+    "c": "CONTRIBUICOES PREVIDENCIARIAS - RPPS - PESSOAL ATIVO DO PLANO FINANCEIRO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 155,
+    "b": "31.91.92.08",
+    "c": "CONTRIBUICOES PREVIDENCIARIAS - RPPS - PESSOAL INATIVO E PENSIONISTA DO PLANO FINANCEIRO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 156,
+    "b": "31.91.92.09",
+    "c": "ALÍQUOTA SUPLEMENTAR DE CONTRIBUIÇÃO PREVIDENCIÁRIA - PESSOAL ATIVO DO PLANO PREVIDENCIÁRIO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 157,
+    "b": "31.91.92.10",
+    "c": "ALÍQUOTA SUPLEMENTAR DE CONTRIBUIÇÃO PREVIDENCIÁRIA - PESSOAL INATIVO E PENSIONISTA DO PLANO PREVIDENCIÁRIO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 158,
+    "b": "31.91.92.11",
+    "c": "IPERN Patronal - Servidor Ativo Civil",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 159,
+    "b": "31.91.92.12",
+    "c": "ALÍQUOTA SUPLEMENTAR DE CONTRIBUIÇÃO PREVIDENCIÁRIA - PESSOAL INATIVO E PENSIONISTA DO PLANO FINANCEIRO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 160,
+    "b": "31.91.92.13",
+    "c": "DEMAIS OBRIGACOES PATRONAIS (IPERN Patronal - Servidor Civil Inativo)",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 161,
+    "b": "31.91.92.15",
+    "c": "IPERN Patronal - Pensionista Civil",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 162,
+    "b": "31.91.92.51",
+    "c": "INDENIZACOES TRABALHISTAS - OBRIG PATRONAIS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 163,
+    "b": "31.91.94.51",
+    "c": "INDENIZACOES TRABALHISTAS - OBRIG PATRONAIS",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 164,
+    "b": "31.91.13.22",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - Assembleia",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 165,
+    "b": "31.91.13.43",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Assembleia Legislativa",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 166,
+    "b": "31.91.13.49",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Assembleia Legislativa",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 167,
+    "b": "31.91.13.46",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Defensoria Pública",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 168,
+    "b": "31.91.13.25",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - MP",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 169,
+    "b": "31.91.13.48",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Ministério Público",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 170,
+    "b": "31.91.13.53",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Ministério Público",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 171,
+    "b": "31.91.13.23",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - TCE",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 172,
+    "b": "31.91.13.44",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Tribunal de Contas",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 173,
+    "b": "31.91.13.50",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Tribunal de Contas",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 174,
+    "b": "31.91.13.24",
+    "c": "Contrib. Previd. - Benefícios Mantidos Tesouro - Pensionista - P. Civil - TJ",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 175,
+    "b": "31.91.13.45",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Inativo - P.Civil - Tribunal de Justiça",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 176,
+    "b": "31.91.13.51",
+    "c": "Contribuições Previdenciárias - RPPS - F.Financeiro - Pensionista - P.Civil - Tribunal de Justiça",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 177,
+    "b": "31.91.13.71",
+    "c": "Contrib Previd - RPPS - Fun. Financ - P.Civil Pensionistas - Assembleia - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 178,
+    "b": "31.91.13.72",
+    "c": "Contrib. Previd. - RPPS - Fundo Financeiro - P.Civil Pensionistas - TCE - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 179,
+    "b": "31.91.13.73",
+    "c": "Contrib. Previd. - RPPS - Fundo Financeiro - P.Civil Pensionistas - TJRN - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 180,
+    "b": "31.91.13.75",
+    "c": "Contrib. Previd.- RPPS - Fun. Finan. - P.Civil Pensionistas - MPRN - SEM ORÇAMENTO",
+    "sec": "patronais",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 181,
+    "b": "Pessoal Inativo e Pensionistas",
+    "c": "",
+    "sec": "aposentadorias",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 182,
+    "b": "Aposentadorias, Reserva e Reformas",
+    "c": "",
+    "sec": "aposentadorias",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 183,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 184,
+    "b": "31.90.01.21",
+    "c": "Reserva Remun. e Reformas - Pessoal Militar",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 185,
+    "b": "31.90.01.26",
+    "c": "Reforma e Reserva Remunerada - 13º Salário - Pessoal Militar",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 186,
+    "b": "31.90.86.00",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 187,
+    "b": "31.90.91.03",
+    "c": "Precatórios - Inativo - P.Civil",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 188,
+    "b": "31.90.91.09",
+    "c": "SENTENCA JUDICIAL - INATIVO CIVIL",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 189,
+    "b": "31.90.91.12",
+    "c": "SENTENCA JUDICIAL - INATIVO MILITAR",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 190,
+    "b": "31.90.91.15",
+    "c": "SENT.JUD.NAO TRANS JULG INATIVO CIVIL",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 191,
+    "b": "31.90.91.18",
+    "c": "SENT.JUD.NAO TRANS.JULG INATIVO MILITAR",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 192,
+    "b": "31.90.91.23",
+    "c": "PRECATORIOS - INATIVO CIVIL",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 193,
+    "b": "31.90.91.24",
+    "c": "PRECATORIOS - INATIVOS MILITAR",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 194,
+    "b": "31.90.91.28",
+    "c": "SENTENÇA JUDICIAL DE PEQ VALOR - INATIVO CIVIL",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 195,
+    "b": "31.90.91.29",
+    "c": "SENTENÇA JUDICIAL DE PEQ VALOR - INATIVO MILITAR",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 196,
+    "b": "31.90.92.01",
+    "c": "APOSENTADORIAS, RESERVA REMUNERADA E REFORMAS",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 197,
+    "b": "31.90.92.02",
+    "c": "Aposentadorias - Inativo Civil PAE",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 198,
+    "b": "31.90.92.50",
+    "c": "DEA de 13 Folha Pagamento",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 199,
+    "b": "31.90.92.86",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 200,
+    "b": "31.90.94.03",
+    "c": "INDENIZACOES E RESTITUICOES TRAB. INAT. CIVIL",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 201,
+    "b": "31.90.94.04",
+    "c": "INDENIZACOES E RESTITUICOES TRAB. INAT. MIL.",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 202,
+    "b": "31.91.86.00",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 203,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil - ALRN",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 204,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil - DPRN",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 205,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil - MPRN",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 206,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil - TCE RN",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 207,
+    "b": "31.90.92.01",
+    "c": "TCE RN Aposentadorias, Reserva Remunerada e Reformas - (APENAS IPERN)",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 208,
+    "b": "31.90.01.01",
+    "c": "Proventos - Pessoal Civil - TJRN",
+    "sec": "aposentadorias",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 209,
+    "b": "Pensões",
+    "c": "",
+    "sec": "pensoes",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 210,
+    "b": "31.90.03.01",
+    "c": "Pensões Civis",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 211,
+    "b": "31.90.03.02",
+    "c": "Pensões - P.Militar",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 212,
+    "b": "31.90.03.04",
+    "c": "Pensões - 13º Salário - P.Militar",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 213,
+    "b": "31.90.03.05",
+    "c": "Pensões Especiais - Pessoal Civil",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 214,
+    "b": "31.90.03.08",
+    "c": "Pensões Especiais - Pessoal Militar",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 215,
+    "b": "31.90.91.10",
+    "c": "SENTENÇA JUDICIAL - PENSIONISTA CIVIL",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 216,
+    "b": "31.90.91.13",
+    "c": "SENTENCA JUDICIAL - PENSIONISTA MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 217,
+    "b": "31.90.91.16",
+    "c": "SENT.JUD.NAO TRANS.JULG PENSIONISTA CIVIL",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 218,
+    "b": "31.90.91.19",
+    "c": "SENT.JUD.NAO TRANS.JULG PENSIONISTA MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 219,
+    "b": "31.90.91.30",
+    "c": "SENTENCA JUDICIAL DE PEQ VALOR - PENSIONISTA CIVIL",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 220,
+    "b": "31.90.91.31",
+    "c": "SENTENÇA JUDICIAL DE PEQ VALOR - PENSIONISTA MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 221,
+    "b": "31.90.91.36",
+    "c": "PRECATORIOS - PENSIONISTA CIVIL",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 222,
+    "b": "31.90.91.37",
+    "c": "PRECATORIOS - PENSIONISTA MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 223,
+    "b": "31.90.92.03",
+    "c": "PENSOES DO RPPS E DO MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 224,
+    "b": "31.90.92.06",
+    "c": "Pensões - Pensionista Civil PAE",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 225,
+    "b": "31.90.94.05",
+    "c": "Indenizações e Restituições Trabalhistas - Pensionista - P.Civil",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 226,
+    "b": "31.90.94.06",
+    "c": "INDENIZACOES E RESTITUICOES TRAB.PENS.MILITAR",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 227,
+    "b": "31.90.94.13",
+    "c": "INDENIZACOES E RESTITUICOES TRAB.PENS.CIVIL",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 228,
+    "b": "31.90.03.01",
+    "c": "Pensões Civis - ALRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 229,
+    "b": "31.90.03.05",
+    "c": "Pensões Especiais - Pessoal Civil - ALRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 230,
+    "b": "31.90.92.03",
+    "c": "Pensões do RPPS e do Militar - ALRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 231,
+    "b": "31.90.92.50",
+    "c": "DEA de 13 Folha Pagamento - ALRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 232,
+    "b": "31.90.03.01",
+    "c": "Pensões Civis - MPRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 233,
+    "b": "31.90.03.05",
+    "c": "Pensões Especiais - Pessoal Civil - MPRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 234,
+    "b": "31.90.92.03",
+    "c": "Pensões do RPPS e do Militar - MPRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 235,
+    "b": "31.90.92.06",
+    "c": "Pensões do RPPS - Pensionista Civil - MPRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 236,
+    "b": "31.90.92.50",
+    "c": "DEA de 13 Folha Pagamento - MPRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 237,
+    "b": "31.90.03.01",
+    "c": "Pensões Civis - TCE RN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 238,
+    "b": "31.90.03.05",
+    "c": "Pensões Especiais - Pessoal Civil - TCE RN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 239,
+    "b": "31.90.92.03",
+    "c": "Pensões do RPPS e do Militar - TCE RN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 240,
+    "b": "31.90.03.01",
+    "c": "Pensões Civis - TJRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 241,
+    "b": "31.90.03.05",
+    "c": "Pensões Especiais - Pessoal Civil - TJRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 242,
+    "b": "31.90.92.06",
+    "c": "Pensões - Pensionista Civil PAE - TJRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 243,
+    "b": "31.90.92.50",
+    "c": "DEA de 13 Folha Pagamento - TJRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 244,
+    "b": "31.90.92.03",
+    "c": "Pensões do RPPS e do Militar - TJRN",
+    "sec": "pensoes",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 245,
+    "b": "Outras Despesas de Pessoal Decorrentes de Contratos de Terceirização ou de Contratação de Forma Indireta (§ 1º do art. 18 da LRF)",
+    "c": "",
+    "sec": "terc_nao_exec",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 246,
+    "b": "33.XX.34.00",
+    "c": "OUTRAS DESPESAS DE PESSOAL DECORRENTES DE CONTRATOS DE TERCEIRIZAÇÃO",
+    "sec": "terc_nao_exec",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 247,
+    "b": "33.90.92.34",
+    "c": "OUTRAS DESPESAS DE PESSOAL - TERCEIRIZACAO (ART.18 § 1º, LC 101) - DESPESAS DE EXERCÍCIOS ANTERIORES",
+    "sec": "terc_nao_exec",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 248,
+    "b": "33.90.91.34",
+    "c": "OUTRAS DESPESAS DE PESSOAL - TERCEIRIZACAO (ART.18 § 1º, LC 101) - SETENÇAS JUDICIAIS",
+    "sec": "terc_nao_exec",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 249,
+    "b": "8.6.3.3.2.00.00",
+    "c": "DESPESA COM PESSOAL NAS ENTIDADES COM CONTRATO DE GESTÃO",
+    "sec": "terc_nao_exec",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 250,
+    "b": "Despesa com Pessoal não Executada Orçamentariamente",
+    "c": "",
+    "sec": "terc_nao_exec",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 251,
+    "b": "8.6.3.3.1.00.00",
+    "c": "DESPESA COM PESSOAL NÃO EXECUTADA ORÇAMENTARIAMENTE",
+    "sec": "terc_nao_exec",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 252,
+    "b": "DESPESAS NÃO COMPUTADAS (II) (§ 1º do art. 19 da LRF)",
+    "c": "",
+    "sec": "deducoes_hdr",
+    "isF": true,
+    "lvl": 2
+  },
+  {
+    "r": 253,
+    "b": "Indenizações por Demissão e Incentivos à Demissão Voluntária",
+    "c": "",
+    "sec": "ind_94",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 254,
+    "b": "31.XX.94.00",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 255,
+    "b": "(-) FR: X.800",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Capitalização (Plano Previdenciário)",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 256,
+    "b": "(-) FR: X.801",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Repartição (Plano Financeiro)",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 257,
+    "b": "(-) FR: X.803",
+    "c": "Recursos Vinculados ao Sistema de Proteção Social dos Militares (SPSM)",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 258,
+    "b": "(-) FR: X.804",
+    "c": "Demais Recursos Previdenciários",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 259,
+    "b": "(-) FR: X.604",
+    "c": "Transferências provenientes do Governo Federal destinadas ao vencimento dos agentes comunitários de saúde e dos agentes de combate às endemias",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 260,
+    "b": "(-) FR: X.605",
+    "c": "Assistência financeira da União destinada à complementação ao pagamento dos pisos salariais para profissionais da enfermagem.",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 261,
+    "b": "(-) 31.XX.94.00",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS Executadas nos demais Poderes que não Fonte RPPS",
+    "sec": "ind_94",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 262,
+    "b": "Decorrentes de Decisão Judicial de Período Anterior ao da Apuração",
+    "c": "",
+    "sec": "sent_91",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 263,
+    "b": "31.XX.91.00",
+    "c": "SENTENÇAS JUDICIAIS",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 264,
+    "b": "(-) FR: X.800",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Capitalização (Plano Previdenciário)",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 265,
+    "b": "(-) FR: X.801",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Repartição (Plano Financeiro)",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 266,
+    "b": "(-) FR: X.803",
+    "c": "Recursos Vinculados ao Sistema de Proteção Social dos Militares (SPSM)",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 267,
+    "b": "(-) FR: X.804",
+    "c": "Demais Recursos Previdenciários",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 268,
+    "b": "(-) FR: X.604",
+    "c": "Transferências provenientes do Governo Federal destinadas ao vencimento dos agentes comunitários de saúde e dos agentes de combate às endemias",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 269,
+    "b": "(-) FR: X.605",
+    "c": "Assistência financeira da União destinada à complementação ao pagamento dos pisos salariais para profissionais da enfermagem.",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 270,
+    "b": "(-) 31.XX.91.00",
+    "c": "SENTENÇAS JUDICIAIS Executadas nos demais Poderes que não Fonte RPPS",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 271,
+    "b": "33.90.91.34",
+    "c": "SENTENÇAS JUDICIAIS - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 272,
+    "b": "(-) FR: X.604",
+    "c": "Transferências provenientes do Governo Federal destinadas ao vencimento dos agentes comunitários de saúde e dos agentes de combate às endemias",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 273,
+    "b": "(-) FR: X.605",
+    "c": "Assistência financeira da União destinada à complementação ao pagamento dos pisos salariais para profissionais da enfermagem.",
+    "sec": "sent_91",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 274,
+    "b": "Despesas de Exercícios Anteriores de Período Anterior ao da Apuração",
+    "c": "",
+    "sec": "dea_92",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 275,
+    "b": "31.XX.92.00",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 276,
+    "b": "(-) FR: X.800",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Capitalização (Plano Previdenciário)",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 277,
+    "b": "(-) FR: X.801",
+    "c": "Recursos Vinculados ao RPPS - Fundo em Repartição (Plano Financeiro)",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 278,
+    "b": "(-) FR: X.803",
+    "c": "Recursos Vinculados ao Sistema de Proteção Social dos Militares (SPSM)",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 279,
+    "b": "(-) FR: X.804",
+    "c": "Demais Recursos Previdenciários",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 280,
+    "b": "(-) FR: X.604",
+    "c": "Transferências provenientes do Governo Federal destinadas ao vencimento dos agentes comunitários de saúde e dos agentes de combate às endemias",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 281,
+    "b": "(-) FR: X.605",
+    "c": "Assistência financeira da União destinada à complementação ao pagamento dos pisos salariais para profissionais da enfermagem.",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 282,
+    "b": "(-) 31.XX.92.XX",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES Executadas nos demais Poderes que não Fonte RPPS",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 283,
+    "b": "33.90.92.34",
+    "c": "OUTRAS DESPESAS DE PESSOAL - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 284,
+    "b": "(-) FR: X.604",
+    "c": "Transferências provenientes do Governo Federal destinadas ao vencimento dos agentes comunitários de saúde e dos agentes de combate às endemias",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 285,
+    "b": "(-) FR: X.605",
+    "c": "Assistência financeira da União destinada à complementação ao pagamento dos pisos salariais para profissionais da enfermagem.",
+    "sec": "dea_92",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 286,
+    "b": "Inativos e Pensionistas com Recursos Vinculados",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 287,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 288,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 289,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 290,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 291,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 292,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 293,
+    "b": "31.XX.01.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "APOSENTADORIAS DO RPPS, RESERVA REMUNERADA E REFORMAS DOS MILITARES TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 294,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 295,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 296,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 297,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 298,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 299,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 300,
+    "b": "31.XX.03.00 (+) FR: X.800; X.801; X.802; X.803 e X.804",
+    "c": "PENSÕES DO RPPS E DO MILITAR TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 301,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 302,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 303,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 304,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 305,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 306,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 307,
+    "b": "31.XX.86.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "COMPENSAÇÕES A REGIMES DE PREVIDÊNCIA TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 308,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 309,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 310,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 311,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 312,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 313,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 314,
+    "b": "31.XX.91.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "SENTENÇAS JUDICIAIS TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 315,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 316,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 317,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 318,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 319,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 320,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 321,
+    "b": "31.XX.92.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "DESPESAS DE EXERCÍCIOS ANTERIORES TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 322,
+    "b": "TOTAL",
+    "c": "",
+    "sec": "vinculados",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 323,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS EXECUTIVO + RPPS",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 324,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS ALRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 325,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS DPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 326,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS MPRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 327,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS TCE RN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 328,
+    "b": "31.XX.94.00 (+) FR: X.800; X.801; X.803 e X.804",
+    "c": "INDENIZAÇÕES E RESTITUIÇÕES TRABALHISTAS TJRN",
+    "sec": "vinculados",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 329,
+    "b": "Agentes Comunitários de Saúde e de Combate às Endemias com Recursos Vinculados (CF, art. 198, §11)",
+    "c": "",
+    "sec": "acs_enf_outras",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 330,
+    "b": "31.XX.XX.XX (+) FR: 604",
+    "c": "OUTRAS DESPESAS DE PESSOAL DECORRENTES DE CONTRATOS DE TERCEIRIZAÇÃO agentes de combate às endemias",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 331,
+    "b": "33.XX.34.00 (+) FR: 604",
+    "c": "OUTRAS DESPESAS DE PESSOAL DECORRENTES DE CONTRATOS DE TERCEIRIZAÇÃO",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 332,
+    "b": "33.90.91.34 (+) FR: 604",
+    "c": "SENTENÇAS JUDICIAIS - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 333,
+    "b": "33.90.92.34 (+) FR: 604",
+    "c": "OUTRAS DESPESAS DE PESSOAL - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 334,
+    "b": "Parcela dedutível referente ao piso salarial do Enfermeiro, Técnico de Enfermagem, Auxiliar de Enfermagem e Parteira (ADCT, art. 38, §2º)",
+    "c": "",
+    "sec": "acs_enf_outras",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 335,
+    "b": "31.XX.XX.XX (+) FR: 605",
+    "c": "OUTRAS DESPESAS DE PESSOAL DECORRENTES DE CONTRATOS DE TERCEIRIZAÇÃO enfermagem.",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 336,
+    "b": "33.XX.34.00 (+) FR: 605",
+    "c": "OUTRAS DESPESAS DE PESSOAL DECORRENTES DE CONTRATOS DE TERCEIRIZAÇÃO",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 337,
+    "b": "33.90.91.34 (+) FR: 605",
+    "c": "SENTENÇAS JUDICIAIS - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 338,
+    "b": "33.90.92.34 (+) FR: 605",
+    "c": "OUTRAS DESPESAS DE PESSOAL - TERCEIRIZACAO (ART.18 § 1º, LC 101)",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  },
+  {
+    "r": 339,
+    "b": "Outras Deduções Constitucionais ou Legais",
+    "c": "",
+    "sec": "acs_enf_outras",
+    "isF": true,
+    "lvl": 1
+  },
+  {
+    "r": 340,
+    "b": "Outras Deduções",
+    "c": "OUTRAS DEDUÇÕES CONSTITUCIONAIS OU LEGAIS",
+    "sec": "acs_enf_outras",
+    "isF": false,
+    "lvl": 0
+  }
+]

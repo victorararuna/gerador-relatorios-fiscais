@@ -10,15 +10,18 @@ Orquestra:
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import sys
 import tempfile
 import threading
+import uuid
 import webbrowser
+import zipfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -28,12 +31,82 @@ if AQUI not in sys.path:
 if RAIZ not in sys.path:
     sys.path.insert(0, RAIZ)
 
+import catalogo_requisitos  # noqa: E402
+import classificador_arquivos  # noqa: E402
+import exportador_siconfi_stn  # noqa: E402
 import gerador  # noqa: E402
+import ingestao_msc  # noqa: E402
+import orquestrador_relatorios  # noqa: E402
 import rascunho  # noqa: E402
 import rgf_anexo1_motor as RGF1  # noqa: E402
 import validacao  # noqa: E402
 
 STATIC_DIR = os.path.join(AQUI, "static")
+
+
+def _obter_preview_para_exportacao(
+    estado: _EstadoAplicacao,
+    relatorio_id: str,
+    uf: str,
+    exercicio: int,
+    periodo: int,
+) -> Dict[str, Any]:
+    """Monta o preview de um relatório com sincronização de RCL/RGF-01 para exportação STN."""
+    dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+    comps_env = dict(estado.complementares_carregados)
+    if relatorio_id == "RGF-01":
+        estado.rgf1.config["ano_exercicio"] = exercicio
+        if periodo in (1, 2, 3):
+            estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+        _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+        if len(estado.rgf1.month_store) > 0:
+            comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+    return orquestrador_relatorios.obter_preview_relatorio(
+        relatorio_id=relatorio_id,
+        dir_acervo=dir_acervo,
+        uf=uf,
+        exercicio=exercicio,
+        periodo=periodo,
+        complementares=comps_env,
+    )
+
+
+def _sincronizar_rcl_msc_para_rgf1(
+    estado: _EstadoAplicacao,
+    exercicio: Optional[int] = None,
+    quadrimestre: Optional[int] = None,
+) -> None:
+    """Extrai RCL e deduções do Anexo 3 (MSC) para estado.rgf1.config quando rcl_bruta == 0.0."""
+    if not estado.msc_info or float(estado.rgf1.config.get("rcl_bruta") or 0.0) != 0.0:
+        return
+    dir_acervo = estado.msc_info.get("dir_acervo") or ""
+    if not dir_acervo:
+        return
+    try:
+        anos = sorted(estado.msc_info.get("anos") or [])
+        ano = int(exercicio) if exercicio else (int(anos[-1]) if anos else 2026)
+        meses = (
+            (estado.msc_info.get("meses_por_ano") or {}).get(str(ano))
+            or (estado.msc_info.get("meses_por_ano") or {}).get(ano)
+            or [10]
+        )
+        bim_disp = max(1, min(6, (max(int(m) for m in meses) + 1) // 2))
+        if quadrimestre in (1, 2, 3):
+            bimestre = min(bim_disp, int(quadrimestre) * 2)
+        else:
+            bimestre = bim_disp
+        res_rreo = orquestrador_relatorios._apurar_rreo_cached(dir_acervo, "RN", ano, bimestre)
+        a3 = (res_rreo or {}).get("A3") or {}
+        rcl_bruta = float(a3.get("rcl") or 0.0)
+        if rcl_bruta > 0.0:
+            rcl_endiv = float(a3.get("rcl_endividamento") or rcl_bruta)
+            rcl_pess = float(a3.get("rcl_pessoal") or rcl_endiv)
+            estado.rgf1.config["rcl_bruta"] = rcl_bruta
+            estado.rgf1.config["emendas_indiv"] = max(0.0, rcl_bruta - rcl_endiv)
+            estado.rgf1.config["emendas_bancada"] = max(0.0, rcl_endiv - rcl_pess)
+            estado.rgf1.config["transf_acs"] = 0.0
+    except Exception:
+        pass
 
 
 class _EstadoAplicacao:
@@ -47,6 +120,54 @@ class _EstadoAplicacao:
         self.siconfi_resultados: List[Dict[str, Any]] = []
         self.siconfi_pasta_saida: str = os.path.join(RAIZ, "saida")
         self.rreo_cache: Optional[Dict[str, Any]] = None
+        # Estado Central MSC-First (18 Relatórios)
+        self.msc_info: Optional[Dict[str, Any]] = None
+        self.msc_pasta_sessao: str = tempfile.mkdtemp(prefix="msc_sessao_")
+        self.saida_msc_first: str = os.path.join(RAIZ, "saida_msc_first")
+        self.complementares_carregados: Dict[str, Dict[str, Any]] = {}
+        self.lotes: Dict[str, Dict[str, Any]] = {}
+        self.downloads: Dict[str, str] = {}
+        msc_rn_dir = os.path.join(RAIZ, "dados", "msc_estados", "RN")
+        if os.path.isdir(msc_rn_dir):
+            try:
+                self.msc_info = ingestao_msc.ingerir_msc(msc_rn_dir, ente="RN")
+                _sincronizar_rcl_msc_para_rgf1(self)
+            except Exception:
+                pass
+
+    def relatorios_com_prontidao(self) -> List[Dict[str, Any]]:
+        prontidao = catalogo_requisitos.avaliar_prontidao(
+            self.msc_info,
+            self.complementares_carregados.keys(),
+        )
+        out: List[Dict[str, Any]] = []
+        for rel in prontidao.values():
+            item = dict(rel)
+            spec = catalogo_requisitos.obter_demonstrativo(item.get("id", ""))
+            raw_comps = item.get("complementares") or (
+                [
+                    {
+                        "doc_id": c.doc_id,
+                        "nome": c.nome,
+                        "fornece": list(c.fornece),
+                        "obrigatorio": c.obrigatorio,
+                    }
+                    for c in spec.complementares
+                ]
+                if spec
+                else []
+            )
+            comps = []
+            for c in raw_comps:
+                c_copy = dict(c)
+                doc_id = c_copy.get("doc_id", "")
+                comp_loaded = self.complementares_carregados.get(doc_id)
+                c_copy["enviado"] = comp_loaded is not None
+                c_copy["arquivo"] = comp_loaded.get("name") if comp_loaded else None
+                comps.append(c_copy)
+            item["complementares"] = comps
+            out.append(item)
+        return out
 
     def siconfi_resumo(self) -> Dict[str, Any]:
         docs_out = []
@@ -290,6 +411,170 @@ def criar_handler(estado: _EstadoAplicacao):
                         self._send_json(estado.siconfi_resumo())
                     return
 
+                if path == "/api/relatorios":
+                    with estado.lock:
+                        self._send_json({
+                            "ok": True,
+                            "msc": estado.msc_info,
+                            "relatorios": estado.relatorios_com_prontidao(),
+                        })
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/preview"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        res = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    self._send_json(res)
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
+                    return
+
+                if path.startswith("/api/exportar/siconfi/anexo/"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 5:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[4]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    formato = ((qs.get("formato") or ["xlsx"])[0]).strip().lower()
+                    poder = ((qs.get("poder") or ["E - Executivo"])[0]).strip()
+                    instituicao = ((qs.get("instituicao") or [""])[0]).strip() or None
+                    with estado.lock:
+                        preview = _obter_preview_para_exportacao(estado, relatorio_id, uf, exercicio, periodo)
+                    if formato == "csv":
+                        dados = exportador_siconfi_stn.gerar_csv_stn(preview, uf, exercicio, periodo, poder, instituicao)
+                        fname = f"SICONFI_{relatorio_id}_{uf}_{exercicio}_p{periodo}.csv"
+                        self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", dados, filename=fname)
+                    else:
+                        tipo_doc = "RGF" if relatorio_id.startswith("RGF") else "RREO"
+                        dados = exportador_siconfi_stn.gerar_xlsx_stn([preview], tipo_doc, uf, exercicio, periodo, poder, instituicao)
+                        fname = f"SICONFI_{relatorio_id}_{uf}_{exercicio}_p{periodo}.xlsx"
+                        self._send_bytes(
+                            HTTPStatus.OK,
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            dados,
+                            filename=fname,
+                        )
+                    return
+
+                if path == "/api/download":
+                    token = (qs.get("token") or [""])[0]
+                    with estado.lock:
+                        fpath = estado.downloads.get(token)
+                    if not fpath or not os.path.isfile(fpath):
+                        self._send_json({"erro": "Arquivo não encontrado ou expirado."}, status=HTTPStatus.NOT_FOUND)
+                        return
+                    ext = os.path.splitext(fpath)[1].lower()
+                    ctype = (
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        if ext == ".xlsx"
+                        else "text/html; charset=utf-8" if ext in (".html", ".htm") else "application/octet-stream"
+                    )
+                    with open(fpath, "rb") as fh:
+                        self._send_bytes(HTTPStatus.OK, ctype, fh.read(), filename=os.path.basename(fpath))
+                    return
+
+                if path == "/api/exportar/siconfi/pacote":
+                    tipo = str(body.get("tipo") or "RREO").strip().upper()
+                    uf = str(body.get("uf") or "RN").strip().upper()
+                    exercicio = int(body.get("exercicio") or 2026)
+                    periodo = int(body.get("periodo") or (2 if tipo == "RGF" else 5))
+                    formato = str(body.get("formato") or "zip").strip().lower()
+                    poder = str(body.get("poder") or "E - Executivo").strip()
+                    instituicao = str(body.get("instituicao") or "").strip() or None
+                    anexos_req = body.get("anexos") or []
+
+                    with estado.lock:
+                        todos_rels = [r["id"] for r in estado.relatorios_com_prontidao()]
+                        if anexos_req:
+                            alvos = [a for a in anexos_req if a in todos_rels]
+                        elif tipo in ("RREO", "RGF"):
+                            alvos = [r for r in todos_rels if r.startswith(f"{tipo}-")]
+                        else:
+                            alvos = todos_rels
+                        if not alvos:
+                            self._send_json({"erro": "Nenhum anexo selecionado para exportação."}, status=HTTPStatus.BAD_REQUEST)
+                            return
+
+                        previews = [_obter_preview_para_exportacao(estado, rid, uf, exercicio, periodo) for rid in alvos]
+                        os.makedirs(estado.saida_msc_first, exist_ok=True)
+                        manifesto: Optional[Dict[str, Any]] = None
+                        if formato == "xlsx":
+                            dados = exportador_siconfi_stn.gerar_xlsx_stn(previews, tipo, uf, exercicio, periodo, poder, instituicao)
+                            fname = f"SICONFI_{tipo}_{uf}_{exercicio}_p{periodo}.xlsx"
+                        else:
+                            dados, manifesto = exportador_siconfi_stn.gerar_pacote_zip_stn(previews, tipo, uf, exercicio, periodo, poder, instituicao)
+                            fname = f"SICONFI_{tipo}_{uf}_{exercicio}_p{periodo}.zip"
+                        fpath = os.path.join(estado.saida_msc_first, fname)
+                        with open(fpath, "wb") as fh:
+                            fh.write(dados)
+                        tok = uuid.uuid4().hex[:16]
+                        estado.downloads[tok] = fpath
+
+                    self._send_json({
+                        "ok": True,
+                        "arquivo": fname,
+                        "download_url": f"/api/download?token={tok}",
+                        "anexos_incluidos": alvos,
+                        "manifesto": manifesto,
+                    })
+                    return
+
                 self._send_json({"erro": f"Rota não encontrada: {path}"}, status=HTTPStatus.NOT_FOUND)
             except Exception as exc:  # noqa: BLE001
                 self._send_json({"erro": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -304,6 +589,38 @@ def criar_handler(estado: _EstadoAplicacao):
                     with estado.lock:
                         res = estado.rgf1.atualizar_config(body)
                     self._send_json(res)
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
                     return
 
                 if path == "/api/rgf1/upload":
@@ -333,6 +650,38 @@ def criar_handler(estado: _EstadoAplicacao):
                     self._send_json(res)
                     return
 
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
+                    return
+
                 if path == "/api/rgf1/msc/upload":
                     arquivos = body.get("files") or []
                     logs = []
@@ -350,6 +699,38 @@ def criar_handler(estado: _EstadoAplicacao):
                         estado.rgf1.limpar_msc()
                         res = estado.rgf1.calcular()
                     self._send_json(res)
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
                     return
 
                 if path == "/api/siconfi/upload":
@@ -403,6 +784,38 @@ def criar_handler(estado: _EstadoAplicacao):
                     self._send_json(res)
                     return
 
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
+                    return
+
                 if path == "/api/siconfi/gerar":
                     pasta_saida = (body.get("pasta_saida") or "").strip()
                     with estado.lock:
@@ -413,6 +826,277 @@ def criar_handler(estado: _EstadoAplicacao):
                             estado.siconfi_resultados.extend(gerador.gerar_documento(d, estado.siconfi_pasta_saida))
                         res = estado.siconfi_resumo()
                     self._send_json(res)
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/csv"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int((qs.get("exercicio") or ["2026"])[0])
+                    periodo = int((qs.get("periodo") or ["1"])[0])
+                    uf = ((qs.get("uf") or ["RN"])[0]).strip().upper()
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or ""
+                        comps_env = dict(estado.complementares_carregados)
+                        if relatorio_id == "RGF-01":
+                            estado.rgf1.config["ano_exercicio"] = exercicio
+                            if periodo in (1, 2, 3):
+                                estado.rgf1.config["periodicidade"] = f"Q{periodo}"
+                            _sincronizar_rcl_msc_para_rgf1(estado, exercicio=exercicio, quadrimestre=periodo)
+                            if len(estado.rgf1.month_store) > 0:
+                                comps_env["rgf1_calculado"] = estado.rgf1.calcular()
+                        preview = orquestrador_relatorios.obter_preview_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=comps_env,
+                        )
+                    csv_txt = orquestrador_relatorios.exportar_csv_preview(preview)
+                    fname = f"{relatorio_id}_{exercicio}_p{periodo}.csv"
+                    self._send_bytes(HTTPStatus.OK, "text/csv; charset=utf-8", csv_txt.encode("utf-8"), filename=fname)
+                    return
+
+                # ---- Central MSC-First (18 Relatórios) ----
+                if path == "/api/lote/classificar":
+                    files_in = body.get("files") or []
+                    itens: List[Dict[str, Any]] = []
+                    for f in files_in:
+                        nome = f.get("name") or "arquivo"
+                        b64 = f.get("content_b64") or ""
+                        itens.append({"name": nome, "content": base64.b64decode(b64)})
+                    with estado.lock:
+                        resultados = classificador_arquivos.classificar_lote(itens, contexto_msc=estado.msc_info)
+                        lote_id = uuid.uuid4().hex[:12]
+                        estado.lotes[lote_id] = {"itens": itens, "resultados": resultados}
+                    self._send_json({"ok": True, "lote_id": lote_id, "resultados": resultados})
+                    return
+
+                if path == "/api/lote/aplicar":
+                    lote_id = (body.get("lote_id") or "").strip()
+                    indices = body.get("indices") or []
+                    with estado.lock:
+                        lote = estado.lotes.get(lote_id)
+                        if not lote:
+                            self._send_json({"erro": "Lote não encontrado."}, status=HTTPStatus.NOT_FOUND)
+                            return
+                        resultados = lote["resultados"]
+                        itens_map = {it["name"]: it["content"] for it in lote["itens"]}
+                        aplicados: List[Dict[str, Any]] = []
+                        ignorados: List[Dict[str, Any]] = []
+
+                        def _extrair_bytes(res_item: Dict[str, Any]) -> Optional[bytes]:
+                            arq = res_item.get("arquivo", "")
+                            orig_zip = res_item.get("origem_zip")
+                            if orig_zip and orig_zip in itens_map:
+                                with zipfile.ZipFile(io.BytesIO(itens_map[orig_zip])) as zf:
+                                    # arquivo pode ter prefixo "zip::membro" ou nome direto
+                                    membro = arq.split("::", 1)[1] if "::" in arq else arq
+                                    if membro in zf.namelist():
+                                        return zf.read(membro)
+                                    for n in zf.namelist():
+                                        if os.path.basename(n) == os.path.basename(membro):
+                                            return zf.read(n)
+                                return None
+                            return itens_map.get(arq)
+
+                        for idx in indices:
+                            if not isinstance(idx, int) or idx < 0 or idx >= len(resultados):
+                                continue
+                            r = resultados[idx]
+                            raw = _extrair_bytes(r)
+                            if raw is None:
+                                ignorados.append({"arquivo": r.get("arquivo"), "motivo": "Conteúdo não localizado"})
+                                continue
+                            cat = r.get("categoria")
+                            if cat == "msc":
+                                nome_arq = os.path.basename(r.get("arquivo", "msc.csv").split("::")[-1])
+                                estado.msc_info = ingestao_msc.ingerir_msc(
+                                    raw,
+                                    nome_arquivo=nome_arq,
+                                    dir_destino=estado.msc_pasta_sessao,
+                                )
+                                aplicados.append({"arquivo": r.get("arquivo"), "categoria": "msc"})
+                            elif cat in ("complementar", "siconfi") and r.get("doc_id") and r.get("doc_id") != "desconhecido":
+                                doc_id = r["doc_id"]
+                                nome_arq = os.path.basename(r.get("arquivo", "complementar").split("::")[-1])
+                                estado.complementares_carregados[doc_id] = {
+                                    "doc_id": doc_id,
+                                    "name": nome_arq,
+                                    "content": raw,
+                                }
+                                if doc_id in (
+                                    "sigef_comparativo_despesa",
+                                    "sigef_ieo_162011",
+                                    "sigef_ieo_162233",
+                                    "sigef_balancete_86331",
+                                    "comparativo_despesa_sigef",
+                                    "ieo_funfirn_ipern",
+                                    "razao_86331",
+                                ):
+                                    estado.rgf1.importar_arquivo(nome_arq, raw)
+                                aplicados.append({"arquivo": r.get("arquivo"), "categoria": cat, "doc_id": doc_id})
+                            else:
+                                ignorados.append({"arquivo": r.get("arquivo"), "motivo": r.get("motivo") or "Tipo não aplicável"})
+
+                        _sincronizar_rcl_msc_para_rgf1(estado)
+                        rels = estado.relatorios_com_prontidao()
+                        self._send_json({
+                            "ok": True,
+                            "msc": estado.msc_info,
+                            "aplicados": aplicados,
+                            "ignorados": ignorados,
+                            "relatorios": rels,
+                        })
+                    return
+
+                if path == "/api/msc/ingest":
+                    modo = (body.get("modo") or "upload").strip()
+                    with estado.lock:
+                        if modo == "dir":
+                            dir_path = (body.get("dir") or "").strip()
+                            if not dir_path or not os.path.isdir(dir_path):
+                                self._send_json({"erro": f"Diretório inválido: {dir_path}"}, status=HTTPStatus.BAD_REQUEST)
+                                return
+                            estado.msc_info = ingestao_msc.ingerir_msc(dir_path, dir_destino=estado.msc_pasta_sessao)
+                        else:
+                            files_in = body.get("files") or []
+                            if not files_in:
+                                self._send_json({"erro": "Nenhum arquivo enviado."}, status=HTTPStatus.BAD_REQUEST)
+                                return
+                            for f in files_in:
+                                raw = base64.b64decode(f.get("content_b64") or "")
+                                estado.msc_info = ingestao_msc.ingerir_msc(
+                                    raw,
+                                    nome_arquivo=f.get("name") or "msc.csv",
+                                    dir_destino=estado.msc_pasta_sessao,
+                                )
+                        _sincronizar_rcl_msc_para_rgf1(estado)
+                        rels = estado.relatorios_com_prontidao()
+                        self._send_json({"ok": True, "msc": estado.msc_info, "relatorios": rels})
+                    return
+
+                if path == "/api/complementares/upload":
+                    itens_in = body.get("itens")
+                    if not itens_in and body.get("doc_id"):
+                        itens_in = [{"doc_id": body["doc_id"], "name": body.get("name") or "complementar", "content_b64": body.get("content_b64") or ""}]
+                    if not itens_in:
+                        self._send_json({"erro": "Nenhum documento complementar enviado."}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    with estado.lock:
+                        for it in itens_in:
+                            doc_id = (it.get("doc_id") or "").strip()
+                            if not doc_id:
+                                continue
+                            raw = base64.b64decode(it.get("content_b64") or "")
+                            nome_arq = it.get("name") or doc_id
+                            estado.complementares_carregados[doc_id] = {
+                                "doc_id": doc_id,
+                                "name": nome_arq,
+                                "content": raw,
+                            }
+                            if doc_id in (
+                                "sigef_comparativo_despesa",
+                                "sigef_ieo_162011",
+                                "sigef_ieo_162233",
+                                "sigef_balancete_86331",
+                                "comparativo_despesa_sigef",
+                                "ieo_funfirn_ipern",
+                                "razao_86331",
+                            ):
+                                estado.rgf1.importar_arquivo(nome_arq, raw)
+                        _sincronizar_rcl_msc_para_rgf1(estado)
+                        rels = estado.relatorios_com_prontidao()
+                        self._send_json({"ok": True, "relatorios": rels})
+                    return
+
+                if path.startswith("/api/relatorios/") and path.endswith("/gerar"):
+                    parts = [p for p in path.split("/") if p]
+                    if len(parts) != 4:
+                        self._send_json({"erro": f"Rota inválida: {path}"}, status=HTTPStatus.BAD_REQUEST)
+                        return
+                    relatorio_id = parts[2]
+                    exercicio = int(body.get("exercicio") or 2026)
+                    periodo = int(body.get("periodo") or 1)
+                    uf = (body.get("uf") or "RN").strip().upper()
+                    formatos = tuple(body.get("formatos") or ["xlsx", "html"])
+                    with estado.lock:
+                        dir_acervo = (estado.msc_info or {}).get("dir_acervo") or estado.msc_pasta_sessao
+                        res = orquestrador_relatorios.gerar_relatorio(
+                            relatorio_id=relatorio_id,
+                            dir_acervo=dir_acervo,
+                            uf=uf,
+                            exercicio=exercicio,
+                            periodo=periodo,
+                            complementares=estado.complementares_carregados,
+                            pasta_saida=estado.saida_msc_first,
+                            formatos=formatos,
+                        )
+                        downloads: Dict[str, Optional[str]] = {}
+                        for fmt, fpath in (res.get("arquivos") or {}).items():
+                            if fpath and os.path.isfile(fpath):
+                                tok = uuid.uuid4().hex[:16]
+                                estado.downloads[tok] = fpath
+                                downloads[fmt] = f"/api/download?token={tok}"
+                            else:
+                                downloads[fmt] = None
+                        self._send_json({
+                            "ok": res.get("ok", False),
+                            "relatorio_id": relatorio_id,
+                            "modo_usado": res.get("modo_usado"),
+                            "avisos": res.get("avisos", []),
+                            "validacao": res.get("validacao"),
+                            "downloads": downloads,
+                        })
+                    return
+
+                if path == "/api/exportar/siconfi/pacote":
+                    tipo = str(body.get("tipo") or "RREO").strip().upper()
+                    uf = str(body.get("uf") or "RN").strip().upper()
+                    exercicio = int(body.get("exercicio") or 2026)
+                    periodo = int(body.get("periodo") or (2 if tipo == "RGF" else 5))
+                    formato = str(body.get("formato") or "zip").strip().lower()
+                    poder = str(body.get("poder") or "E - Executivo").strip()
+                    instituicao = str(body.get("instituicao") or "").strip() or None
+                    anexos_req = body.get("anexos") or []
+
+                    with estado.lock:
+                        todos_rels = [r["id"] for r in estado.relatorios_com_prontidao()]
+                        if anexos_req:
+                            alvos = [a for a in anexos_req if a in todos_rels]
+                        elif tipo in ("RREO", "RGF"):
+                            alvos = [r for r in todos_rels if r.startswith(f"{tipo}-")]
+                        else:
+                            alvos = todos_rels
+                        if not alvos:
+                            self._send_json({"erro": "Nenhum anexo selecionado para exportação."}, status=HTTPStatus.BAD_REQUEST)
+                            return
+
+                        previews = [_obter_preview_para_exportacao(estado, rid, uf, exercicio, periodo) for rid in alvos]
+                        os.makedirs(estado.saida_msc_first, exist_ok=True)
+                        manifesto: Optional[Dict[str, Any]] = None
+                        if formato == "xlsx":
+                            dados = exportador_siconfi_stn.gerar_xlsx_stn(previews, tipo, uf, exercicio, periodo, poder, instituicao)
+                            fname = f"SICONFI_{tipo}_{uf}_{exercicio}_p{periodo}.xlsx"
+                        else:
+                            dados, manifesto = exportador_siconfi_stn.gerar_pacote_zip_stn(previews, tipo, uf, exercicio, periodo, poder, instituicao)
+                            fname = f"SICONFI_{tipo}_{uf}_{exercicio}_p{periodo}.zip"
+                        fpath = os.path.join(estado.saida_msc_first, fname)
+                        with open(fpath, "wb") as fh:
+                            fh.write(dados)
+                        tok = uuid.uuid4().hex[:16]
+                        estado.downloads[tok] = fpath
+
+                    self._send_json({
+                        "ok": True,
+                        "arquivo": fname,
+                        "download_url": f"/api/download?token={tok}",
+                        "anexos_incluidos": alvos,
+                        "manifesto": manifesto,
+                    })
                     return
 
                 self._send_json({"erro": f"Rota não encontrada: {path}"}, status=HTTPStatus.NOT_FOUND)

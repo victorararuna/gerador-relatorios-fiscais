@@ -7,91 +7,370 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
     .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .sticky-col { position: sticky; left: 0; z-index: 10; background-color: inherit; }
-    .tab-btn-active { background-color: #10b981; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .tab-btn-active { background-color: #059669; color: #ffffff; }
     .tab-btn-inactive { background-color: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
     .tab-btn-inactive:hover { background-color: #334155; color: #ffffff; }
-    .mod-btn-active { background-color: #059669; color: #ffffff; border: 1px solid #10b981; }
-    .mod-btn-inactive { background-color: #0f172a; color: #94a3b8; border: 1px solid #334155; }
-    .mod-btn-inactive:hover { color: #ffffff; background-color: #1e293b; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Cabeçalho Institucional -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-lg">
+  <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-md bg-emerald-600 flex items-center justify-center text-white font-semibold text-sm shrink-0">
           RN
         </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">SEFAZ/RN — Gerador de Relatórios Fiscais</h1>
-            <span id="badgeHeaderPeriodo" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">JANEIRO/2026 A DEZEMBRO/2026</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-sm sm:text-base font-medium tracking-tight text-white truncate">SEFAZ/RN — Relatórios Fiscais</h1>
+            <span id="badgeHeaderPeriodo" class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800">2026</span>
           </div>
-          <p class="text-xs text-slate-400">Poder Executivo · RGF Anexo 1 (SIGEF + EC 127/22 + LC 178/21), RREO via MSC e Conferência SICONFI</p>
         </div>
       </div>
 
-      <!-- Seletor de Módulo -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="modBtnRgf1" onclick="switchModule('rgf1')" class="mod-btn-active text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          RGF Anexo 1 (Pessoal)
-        </button>
-        <button id="modBtnRreo" onclick="switchModule('rreo')" class="mod-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          RREO (MSC RN)
-        </button>
-        <button id="modBtnSiconfi" onclick="switchModule('siconfi')" class="mod-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Conferência SICONFI (.xls)
-        </button>
+      <div id="headerMscPill" class="text-xs font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded-md px-2.5 py-1 truncate max-w-md">
+        Carregando MSC...
       </div>
     </div>
 
-    <!-- Sub-abas RGF Anexo 1 -->
-    <div id="rgf1SubNav" class="bg-slate-950/70 border-t border-slate-800">
+    <!-- Sub-abas RGF Anexo 1 (Painel Detalhado) -->
+    <div id="rgf1SubNav" class="hidden bg-slate-900 border-t border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap gap-1.5">
-          <button id="tabBtnQuadro" onclick="switchRgfTab('quadro')" class="tab-btn-active text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="abrirAnexoAuditor('RGF-01')" class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors mr-1">
+            ← Voltar ao visualizador
+          </button>
+          <button id="tabBtnQuadro" onclick="switchRgfTab('quadro')" class="tab-btn-active text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
             Demonstrativo da Despesa com Pessoal
           </button>
-          <button id="tabBtnMapa" onclick="switchRgfTab('mapa')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          <button id="tabBtnMapa" onclick="switchRgfTab('mapa')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
             Mapeamento (MAPA)
           </button>
-          <button id="tabBtnImport" onclick="switchRgfTab('import')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            Importação de relatórios e filtros
+          <button id="tabBtnImport" onclick="switchRgfTab('import')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+            Importação e filtros
           </button>
-          <button id="tabBtnMsc" onclick="switchRgfTab('msc')" class="tab-btn-inactive text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          <button id="tabBtnMsc" onclick="switchRgfTab('msc')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
             Validação MSC × SIGEF
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="switchRgfTab('import')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
-            📂 Importar SIGEF
-          </button>
-          <a href="/api/rgf1/export/xlsx?tipo=completo" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            ⬇ Quadro + Mapa (.XLSX)
+          <a href="/api/rgf1/export/xlsx?tipo=completo" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+            Exportar .XLSX
           </a>
-          <a href="/api/rgf1/export/csv" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
-            Exportar CSV
+          <a href="/api/rgf1/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors">
+            Exportar .CSV
           </a>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Conteúdo Principal -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-6">
+  <!-- Layout Principal com Menu Lateral -->
+  <div class="flex-1 flex min-h-0">
+    <!-- Menu Lateral Esquerdo (Colapsável) -->
+    <aside id="sidebarNav" class="w-60 shrink-0 bg-slate-950 text-slate-200 border-r border-slate-800 flex flex-col transition-colors">
+      <div class="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-400">Navegação fiscal</span>
+        <button onclick="toggleSidebar()" class="p-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-colors" title="Recolher ou expandir">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </button>
+      </div>
+      <div id="sidebarBody" class="flex-1 overflow-y-auto p-3 space-y-5 text-xs">
+        <div class="space-y-1">
+          <button id="navBtnCentral" onclick="switchModule('central')" class="w-full h-8 text-left px-2.5 rounded-lg hover:bg-slate-900 font-medium text-slate-200 flex items-center justify-between transition-colors">
+            <span>Central de importação</span>
+          </button>
+          <button id="navBtnSiconfi" onclick="switchModule('siconfi')" class="w-full h-8 text-left px-2.5 rounded-lg hover:bg-slate-900 font-medium text-slate-300 flex items-center justify-between transition-colors">
+            <span>Conferência SICONFI</span>
+          </button>
+          <button id="navBtnExportStn" onclick="switchModule('exportStn')" class="w-full h-8 text-left px-2.5 rounded-lg hover:bg-slate-900 font-medium text-slate-300 flex items-center justify-between transition-colors">
+            <span>Exportação STN (SICONFI)</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="px-2.5 pb-1.5 text-[11px] font-medium text-slate-500">RREO · 12 anexos</div>
+          <div id="sidebarRreoList" class="space-y-0.5"></div>
+        </div>
+
+        <div>
+          <div class="px-2.5 pb-1.5 text-[11px] font-medium text-slate-500">RGF · 6 anexos</div>
+          <div id="sidebarRgfList" class="space-y-0.5"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 min-w-0 max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+    <!-- ==================== VISUALIZADOR DO AUDITOR (ESTILO RGF-01) ==================== -->
+    <section id="modAuditor" class="hidden space-y-5">
+      <!-- Sub-barra escura com 4 abas e exportação -->
+      <div class="bg-slate-950 text-white rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button id="audTabBtnOficial" onclick="switchAuditorTab('oficial')" class="tab-btn-active text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Demonstrativo oficial</button>
+          <button id="audTabBtnMemoria" onclick="switchAuditorTab('memoria')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Mapeamento</button>
+          <button id="audTabBtnImport" onclick="switchAuditorTab('import')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Complementares</button>
+          <button id="audTabBtnValidacao" onclick="switchAuditorTab('validacao')" class="tab-btn-inactive text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Validação e comparação</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="exportarStnAuditor('xlsx')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Exportar STN (.XLSX)</button>
+          <button onclick="exportarStnAuditor('csv')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors">CSV SICONFI</button>
+        </div>
+      </div>
+
+      <!-- Cabeçalho do Anexo -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="auditorRelId" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-900 text-white">RREO-01</span>
+          <h2 id="auditorTitulo" class="text-base sm:text-lg font-bold text-slate-900">Demonstrativo</h2>
+          <span id="auditorStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700">—</span>
+          <button id="auditorBtnRgf1Detalhado" onclick="switchModule('rgf1')" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
+            Abrir Painel Detalhado RGF-01 (SIGEF/MAPA)
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="font-medium text-slate-600">Exercício:
+            <select id="auditorExercicioSelect" onchange="recarregarAuditorPorSelect()" class="border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-800 font-semibold">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </label>
+          <label class="font-medium text-slate-600">Período:
+            <select id="auditorPeriodoSelect" onchange="recarregarAuditorPorSelect()" class="border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-800 font-semibold"></select>
+          </label>
+          <span id="auditorDownloads" class="flex items-center gap-2 text-xs"></span>
+        </div>
+      </div>
+
+      <!-- Sub-aba 1: Demonstrativo Oficial -->
+      <div id="audTabOficial" class="space-y-5">
+        <div id="auditorKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="auditorQuadroTitulo" class="text-sm font-bold">Quadro Oficial</span>
+              <div id="auditorQuadrosTabs" class="flex flex-wrap gap-1"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="auditorFiltroLinhas" type="text" placeholder="Filtrar linhas..." oninput="renderAuditorQuadros()" class="text-xs bg-slate-800 border border-slate-700 text-white rounded px-2.5 py-1 w-44" />
+              <span id="auditorBadgeRegra" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">MDF / LRF</span>
+            </div>
+          </div>
+          <div id="auditorTabelaContainer" class="overflow-x-auto max-h-[560px] overflow-y-auto"></div>
+        </div>
+
+        <div id="auditorCardsInferiores" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Sub-aba 2: Mapeamento (Memória) -->
+      <div id="audTabMemoria" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 overflow-x-auto">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Mapeamento de Contas MSC, Filtros e Complementares</h3>
+        <div id="auditorMemoriaContainer"></div>
+      </div>
+
+      <!-- Sub-aba 3: Importação e Complementares -->
+      <div id="audTabImport" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div id="auditorMscStatus" class="text-xs font-medium text-slate-700"></div>
+          <button onclick="abrirAnexoAuditor(AUDITOR_REL_ID)" class="bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Recarregar Preview</button>
+        </div>
+        <div id="auditorRequisitosBar" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Sub-aba 4: Validação e Checagens + Comparador Lado a Lado -->
+      <div id="audTabValidacao" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">Validação, Avisos e Comparador Lado a Lado</h3>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="font-semibold text-slate-700">Comparar com:</label>
+              <select id="auditorCompareSelect" onchange="carregarComparacaoAuditor(this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="">(Desativado)</option>
+              </select>
+            </div>
+          </div>
+          <div id="auditorAvisosList" class="text-xs space-y-1"></div>
+        </div>
+        <div id="auditorComparePanel" class="hidden bg-white rounded-xl border border-emerald-200 shadow-sm p-4 space-y-3">
+          <h3 id="auditorCompareTitle" class="text-sm font-bold text-slate-900">Comparação</h3>
+          <div id="auditorCompareContainer" class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-200 rounded-lg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO EXPORTAÇÃO STN / SICONFI ==================== -->
+    <section id="modExportStn" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Exportação Padrão STN / SICONFI</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Gera planilhas no layout STN v14, CSV longo padrão SICONFI e pacote ZIP com manifesto SHA-256 para envio ao SICONFI.</p>
+          </div>
+          <button onclick="gerarPacoteStn()" id="btnGerarPacoteStn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition-colors">
+            Gerar arquivo STN / SICONFI
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">Demonstrativo</span>
+            <select id="stnTipo" onchange="_atualizarPeriodosExportStn(); renderExportStnAnexos();" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 font-medium">
+              <option value="RREO">RREO (Bimestral)</option>
+              <option value="RGF">RGF (Quadrimestral)</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">Exercício</span>
+            <select id="stnExercicio" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 font-medium">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">Período</span>
+            <select id="stnPeriodo" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 font-medium"></select>
+          </label>
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">UF</span>
+            <input id="stnUf" type="text" value="RN" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 font-mono uppercase" />
+          </label>
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">Poder</span>
+            <input id="stnPoder" type="text" value="E - Executivo" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900" />
+          </label>
+          <label class="space-y-1">
+            <span class="block font-medium text-slate-600">Formato</span>
+            <select id="stnFormato" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 font-medium">
+              <option value="zip">Pacote SICONFI (.ZIP)</option>
+              <option value="xlsx">Planilha STN (.XLSX)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="space-y-2 pt-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-700">Anexos incluídos na declaração</span>
+            <div class="flex gap-2 text-xs">
+              <button onclick="marcarTodosExportStn(true)" class="text-emerald-700 hover:underline font-medium">Marcar todos</button>
+              <button onclick="marcarTodosExportStn(false)" class="text-slate-500 hover:underline font-medium">Desmarcar</button>
+            </div>
+          </div>
+          <div id="stnAnexosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <div id="stnResultadoBox" class="hidden bg-white rounded-xl border border-emerald-200 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">Pacote STN gerado</h3>
+            <p id="stnResultadoResumo" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <a id="stnDownloadLink" href="#" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition-colors">
+            Baixar arquivo
+          </a>
+        </div>
+        <div id="stnManifestoLista" class="text-xs font-mono text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1 max-h-56 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 0: CENTRAL MSC-FIRST (18 RELATÓRIOS) ==================== -->
+    <section id="modCentral" class="space-y-6">
+      <!-- Bloco 1: Envio em Lote com Classificação Automática -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. Envio em Lote com Classificação Automática</h2>
+            <p class="text-xs text-slate-500">Envie arquivos MSC (.zip, .csv 16 colunas ou longo), relatórios SIGEF (.pdf, .xls, .xlsx) ou SICONFI. O classificador identifica cada arquivo e verifica compatibilidade.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="classificarLote()" id="btnClassificarLote" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+              Classificar Lote
+            </button>
+          </div>
+        </div>
+
+        <div id="loteDropzone" class="border-2 border-dashed border-slate-300 hover:border-emerald-400 rounded-xl p-5 text-center bg-slate-50 transition cursor-pointer" onclick="document.getElementById('loteFilesInput').click()">
+          <input id="loteFilesInput" type="file" multiple class="hidden" onchange="atualizarContagemLote()" />
+          <p class="text-sm font-medium text-slate-700">Clique ou arraste múltiplos arquivos aqui (.zip, .csv, .pdf, .xls, .xlsx, .json)</p>
+          <p id="loteFilesCount" class="text-xs text-slate-500 mt-1">Nenhum arquivo selecionado</p>
+        </div>
+
+        <div id="loteTabelaWrap" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="loteResumoTexto" class="text-xs font-semibold text-slate-700"></span>
+            <button onclick="aplicarLoteSelecionados()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+              Aplicar Selecionados
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="min-w-full text-xs divide-y divide-slate-200">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="px-3 py-2 text-left"><input type="checkbox" id="loteCheckAll" checked onchange="toggleAllLote(this.checked)" /></th>
+                  <th class="px-3 py-2 text-left">Arquivo</th>
+                  <th class="px-3 py-2 text-left">Tipo Detectado</th>
+                  <th class="px-3 py-2 text-left">Período / Ente</th>
+                  <th class="px-3 py-2 text-left">Relatórios Atendidos</th>
+                  <th class="px-3 py-2 text-left">Status</th>
+                  <th class="px-3 py-2 text-left">Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="loteTabelaBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 2: Status da MSC Carregada + Painel dos 18 Relatórios -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">2. Status da MSC Carregada &amp; Painel dos 18 Relatórios</h2>
+            <p id="mscStatusResumo" class="text-xs text-slate-600 mt-0.5">Nenhuma MSC carregada ainda. Envie uma MSC no lote acima ou informe um diretório local.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mscDirInput" type="text" placeholder="Diretório local MSC (opcional)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 w-56" />
+            <button onclick="ingerirMscDir()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              Carregar Dir MSC
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros e Parâmetros de Geração -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5" id="centralFiltros">
+            <button onclick="setCentralFiltro('todos')" data-filtro="todos" class="central-filtro-btn bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Todos (18)</button>
+            <button onclick="setCentralFiltro('RREO')" data-filtro="RREO" class="central-filtro-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">RREO (12)</button>
+            <button onclick="setCentralFiltro('RGF')" data-filtro="RGF" class="central-filtro-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">RGF (6)</button>
+            <button onclick="setCentralFiltro('so_msc')" data-filtro="so_msc" class="central-filtro-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Só MSC</button>
+            <button onclick="setCentralFiltro('msc_plus_comp')" data-filtro="msc_plus_comp" class="central-filtro-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Com Complementares</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-medium text-slate-600">UF: <input id="centralUf" type="text" value="RN" class="border border-slate-300 rounded px-2 py-1 w-12 uppercase" /></label>
+            <label class="font-medium text-slate-600">Exercício: <input id="centralExercicio" type="number" value="2026" class="border border-slate-300 rounded px-2 py-1 w-20" /></label>
+            <label class="font-medium text-slate-600">Período: <input id="centralPeriodo" type="number" value="5" min="1" max="6" class="border border-slate-300 rounded px-2 py-1 w-14" /></label>
+          </div>
+        </div>
+
+        <!-- Grid dos 18 Relatórios -->
+        <div id="centralRelatoriosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
 
     <!-- ==================== MÓDULO 1: RGF ANEXO 1 ==================== -->
-    <section id="modRgf1" class="space-y-6">
+    <section id="modRgf1" class="hidden space-y-6">
 
       <!-- Sub-aba 1: Demonstrativo (Quadro) -->
       <div id="rgfTabQuadro" class="space-y-6">
@@ -560,6 +839,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
@@ -609,14 +889,20 @@
     }
 
     function switchModule(mod) {
-      ['rgf1', 'rreo', 'siconfi'].forEach(m => {
-        document.getElementById('mod' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('hidden', m !== mod);
+      ['central', 'auditor', 'rgf1', 'rreo', 'siconfi', 'exportStn'].forEach(m => {
+        const sec = document.getElementById('mod' + m.charAt(0).toUpperCase() + m.slice(1));
+        if (sec) sec.classList.toggle('hidden', m !== mod);
         const btn = document.getElementById('modBtn' + m.charAt(0).toUpperCase() + m.slice(1));
-        btn.className = (m === mod ? 'mod-btn-active' : 'mod-btn-inactive') + ' text-xs font-semibold px-3 py-1.5 rounded-lg transition';
+        if (btn) btn.className = (m === mod ? 'mod-btn-active' : 'mod-btn-inactive') + ' text-xs font-semibold px-3 py-1.5 rounded-lg transition';
       });
       document.getElementById('rgf1SubNav').classList.toggle('hidden', mod !== 'rgf1');
+      if (mod === 'central') carregarCentralRelatorios();
       if (mod === 'rreo') executarRreo(false);
       if (mod === 'siconfi') carregarSiconfiState();
+      if (mod === 'exportStn') {
+        _atualizarPeriodosExportStn();
+        renderExportStnAnexos();
+      }
     }
 
     function switchRgfTab(tab) {
@@ -1106,6 +1392,647 @@
       if (e.dataTransfer && e.dataTransfer.files) uploadRgf1Files(e.dataTransfer.files);
     });
 
+    // ==================== CENTRAL MSC-FIRST (18 RELATÓRIOS) ====================
+    let CENTRAL_LOTE_ID = null;
+    let CENTRAL_LOTE_RESULTADOS = [];
+    let CENTRAL_RELATORIOS = [];
+    let CENTRAL_MSC = null;
+    let CENTRAL_FILTRO = 'todos';
+    let CENTRAL_DOWNLOADS = {};
+
+    async function filesToPayload(fileList) {
+      const out = [];
+      for (const f of Array.from(fileList || [])) {
+        const b64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = () => reject(reader.error || new Error('Falha ao ler arquivo'));
+          reader.readAsDataURL(f);
+        });
+        out.push({ name: f.name, content_b64: b64 });
+      }
+      return out;
+    }
+
+    function formatarStatusProntidao(st) {
+      if (st === 'pronto_msc') return { label: 'Pronto (Só MSC)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-400' };
+      if (st === 'completo') return { label: 'Completo', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-400' };
+      if (st === 'parcial_sem_complementar' || st === 'parcial_msc') return { label: 'Parcial', cls: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-400' };
+      return { label: 'Aguardando MSC', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-500' };
+    }
+
+    function atualizarContagemLote() {
+      const inp = document.getElementById('loteFilesInput');
+      const n = inp && inp.files ? inp.files.length : 0;
+      document.getElementById('loteFilesCount').textContent = n > 0 ? `${n} arquivo(s) selecionado(s)` : 'Nenhum arquivo selecionado';
+    }
+
+    async function classificarLote() {
+      const inp = document.getElementById('loteFilesInput');
+      if (!inp || !inp.files || !inp.files.length) {
+        alert('Selecione ao menos um arquivo para classificar.');
+        return;
+      }
+      const btn = document.getElementById('btnClassificarLote');
+      btn.disabled = true;
+      btn.textContent = 'Classificando...';
+      try {
+        const files = await filesToPayload(inp.files);
+        const r = await fetch('/api/lote/classificar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files })
+        });
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.erro || 'Erro ao classificar lote');
+        CENTRAL_LOTE_ID = data.lote_id;
+        CENTRAL_LOTE_RESULTADOS = data.resultados || [];
+        renderTabelaLote();
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Classificar Lote';
+      }
+    }
+
+    function toggleAllLote(checked) {
+      document.querySelectorAll('.lote-row-check').forEach(cb => { cb.checked = checked; });
+    }
+
+    function renderTabelaLote() {
+      const wrap = document.getElementById('loteTabelaWrap');
+      const tbody = document.getElementById('loteTabelaBody');
+      wrap.classList.remove('hidden');
+      document.getElementById('loteResumoTexto').textContent = `${CENTRAL_LOTE_RESULTADOS.length} arquivo(s) classificado(s)`;
+      tbody.innerHTML = CENTRAL_LOTE_RESULTADOS.map((item, idx) => {
+        const st = item.status || 'inadequado';
+        const badgeCls = st === 'adequado'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : st === 'alerta'
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-rose-100 text-rose-800 border-rose-200';
+        const badgeLabel = st === 'adequado' ? 'Adequado' : st === 'alerta' ? 'Alerta' : 'Inadequado';
+        const info = item.informacoes_detectadas || {};
+        const mesStr = info.mes ? (/^\d+$/.test(String(info.mes)) ? `M${info.mes}` : String(info.mes)) : '';
+        const periodoEnte = [info.ano, mesStr, info.ente || info.ibge || ''].filter(Boolean).join(' · ') || '—';
+        const rels = (item.relatorios_atendidos || []).join(', ') || '—';
+        const checked = st !== 'inadequado' ? 'checked' : '';
+        return `
+          <tr>
+            <td class="px-3 py-2"><input type="checkbox" class="lote-row-check" data-idx="${idx}" ${checked} /></td>
+            <td class="px-3 py-2 font-medium text-slate-800">${item.arquivo || ''}</td>
+            <td class="px-3 py-2 text-slate-700">${item.nome_tipo || item.doc_id || ''}</td>
+            <td class="px-3 py-2 text-slate-600">${periodoEnte}</td>
+            <td class="px-3 py-2 text-slate-600">${rels}</td>
+            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls}">${badgeLabel}</span></td>
+            <td class="px-3 py-2 text-slate-600">${item.motivo || ''}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function aplicarLoteSelecionados() {
+      if (!CENTRAL_LOTE_ID) return;
+      const indices = Array.from(document.querySelectorAll('.lote-row-check:checked')).map(cb => Number(cb.dataset.idx));
+      if (!indices.length) {
+        alert('Selecione ao menos um arquivo para aplicar.');
+        return;
+      }
+      const r = await fetch('/api/lote/aplicar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lote_id: CENTRAL_LOTE_ID, indices })
+      });
+      const data = await r.json();
+      if (!data.ok) {
+        alert(data.erro || 'Erro ao aplicar lote');
+        return;
+      }
+      CENTRAL_MSC = data.msc;
+      CENTRAL_RELATORIOS = data.relatorios || [];
+      renderMscStatus();
+      renderCentralRelatorios();
+      if (typeof carregarEstadoRgf1 === 'function') carregarEstadoRgf1();
+      showToast(`${data.aplicados ?? indices.length} arquivo(s) aplicado(s) com sucesso.`);
+    }
+
+    async function ingerirMscDir() {
+      const dir = (document.getElementById('mscDirInput').value || '').trim();
+      if (!dir) {
+        alert('Informe o caminho do diretório MSC.');
+        return;
+      }
+      const r = await fetch('/api/msc/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modo: 'dir', dir })
+      });
+      const data = await r.json();
+      if (!data.ok) {
+        alert(data.erro || 'Erro ao carregar diretório MSC');
+        return;
+      }
+      CENTRAL_MSC = data.msc;
+      CENTRAL_RELATORIOS = data.relatorios || [];
+      renderMscStatus();
+      renderCentralRelatorios();
+      if (typeof carregarEstadoRgf1 === 'function') carregarEstadoRgf1();
+      showToast(`${data.aplicados ?? indices.length} arquivo(s) aplicado(s) com sucesso.`);
+    }
+
+    async function carregarCentralRelatorios() {
+      const r = await fetch('/api/relatorios');
+      const data = await r.json();
+      if (data.ok) {
+        CENTRAL_MSC = data.msc;
+        CENTRAL_RELATORIOS = data.relatorios || [];
+        renderMscStatus();
+        renderCentralRelatorios();
+      }
+    }
+
+    function renderMscStatus() {
+      const el = document.getElementById('mscStatusResumo');
+      const pill = document.getElementById('headerMscPill');
+      if (!CENTRAL_MSC) {
+        if (el) el.textContent = 'Nenhuma MSC carregada ainda. Envie uma MSC no lote acima ou informe um diretório local.';
+        if (pill) pill.textContent = 'MSC não carregada';
+        return;
+      }
+      const anos = (CENTRAL_MSC.anos || []).join(', ') || '—';
+      const classes = (CENTRAL_MSC.classes || []).join(', ') || '—';
+      const ente = CENTRAL_MSC.ente || CENTRAL_MSC.ibge || 'Ente';
+      const total = CENTRAL_MSC.total_arquivos || 0;
+      if (el) el.textContent = `MSC Carregada: ${ente} · Anos: ${anos} · Classes: ${classes} · Arquivos: ${total}`;
+      if (pill) pill.textContent = `MSC ${ente} · ${anos} · ${total} arq.`;
+    }
+
+    function setCentralFiltro(filtro) {
+      CENTRAL_FILTRO = filtro;
+      document.querySelectorAll('.central-filtro-btn').forEach(btn => {
+        const active = btn.dataset.filtro === filtro;
+        btn.className = (active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700') + ' central-filtro-btn text-xs font-semibold px-3 py-1.5 rounded-lg';
+      });
+      renderCentralRelatorios();
+    }
+
+    function renderCentralRelatorios() {
+      renderSidebarNav();
+      const grid = document.getElementById('centralRelatoriosGrid');
+      const filtrados = CENTRAL_RELATORIOS.filter(rel => {
+        if (CENTRAL_FILTRO === 'todos') return true;
+        if (CENTRAL_FILTRO === 'RREO' || CENTRAL_FILTRO === 'RGF') return rel.documento === CENTRAL_FILTRO;
+        return rel.modo_geracao === CENTRAL_FILTRO;
+      });
+      grid.innerHTML = filtrados.map(rel => {
+        const st = rel.status || rel.status_prontidao || 'sem_msc';
+        const stInfo = formatarStatusProntidao(st);
+        const stCls = stInfo.cls;
+        const modoLabel = rel.modo_geracao === 'so_msc' ? 'Só MSC' : 'MSC + Complementares';
+        const comps = rel.complementares || [];
+        const compsHtml = comps.length
+          ? comps.map(c => `
+              <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-800">Base: MSC + Complementares: ${c.nome} -&gt; fornece ${(c.fornece || []).join(', ')}</span>
+                  <span class="text-[11px] font-medium ${c.enviado ? 'text-emerald-700' : 'text-amber-700'}">${c.enviado ? 'Enviado: ' + (c.arquivo || '') : (c.obrigatorio ? 'Obrigatório' : 'Opcional')}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="file" class="text-[11px]" onchange="uploadComplementarIndividual('${c.doc_id}', this)" />
+                </div>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-slate-500">Base: Só MSC (sem documentos complementares exigidos).</p>`;
+        const dl = CENTRAL_DOWNLOADS[rel.id] || {};
+        const dlHtml = (dl.xlsx || dl.html)
+          ? `<div class="flex gap-2 mt-2">${dl.xlsx ? `<a href="${dl.xlsx}" class="text-xs font-semibold text-emerald-700 underline">⬇ Baixar .XLSX</a>` : ''}${dl.html ? `<a href="${dl.html}" class="text-xs font-semibold text-sky-700 underline">⬇ Baixar .HTML</a>` : ''}</div>`
+          : '';
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-500">${rel.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${modoLabel}</span>
+                  <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${stCls}">${stInfo.label}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-1">${rel.titulo}</h3>
+              </div>
+              <button onclick="gerarRelatorioCentral('${rel.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+                Gerar (.xlsx/.html)
+              </button>
+            </div>
+            ${dlHtml}
+            <details class="text-xs">
+              <summary class="cursor-pointer font-semibold text-slate-700 hover:text-slate-900">Requisitos &amp; Complementares (${comps.length})</summary>
+              <div class="mt-2 space-y-2">${compsHtml}</div>
+            </details>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function uploadComplementarIndividual(docId, inputEl) {
+      if (!inputEl.files || !inputEl.files.length) return;
+      const files = await filesToPayload(inputEl.files);
+      const r = await fetch('/api/complementares/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc_id: docId, name: files[0].name, content_b64: files[0].content_b64 })
+      });
+      const data = await r.json();
+      if (!data.ok) {
+        alert(data.erro || 'Erro ao enviar complementar');
+        return;
+      }
+      CENTRAL_RELATORIOS = data.relatorios || [];
+      renderCentralRelatorios();
+    }
+
+    async function gerarRelatorioCentral(relId) {
+      const uf = (document.getElementById('centralUf').value || 'RN').trim().toUpperCase();
+      const exercicio = Number(document.getElementById('centralExercicio').value || 2026);
+      const periodoInput = Number(document.getElementById('centralPeriodo').value || 5);
+      const periodo = relId.startsWith('RGF-') && periodoInput > 3 ? 2 : periodoInput;
+      const r = await fetch(`/api/relatorios/${encodeURIComponent(relId)}/gerar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uf, exercicio, periodo, formatos: ['xlsx', 'html'] })
+      });
+      const data = await r.json();
+      if (!data.ok) {
+        alert((data.avisos && data.avisos.join('; ')) || data.erro || 'Erro ao gerar relatório');
+        return;
+      }
+      CENTRAL_DOWNLOADS[relId] = data.downloads || {};
+      renderCentralRelatorios();
+    }
+
+    // ==================== MENU LATERAL & VISUALIZADOR DO AUDITOR ====================
+    let AUDITOR_REL_ID = null;
+    let AUDITOR_PREVIEW = null;
+    let AUDITOR_QUADRO_IDX = 0;
+
+    function toggleSidebar() {
+      const aside = document.getElementById('sidebarNav');
+      const body = document.getElementById('sidebarBody');
+      const collapsed = aside.classList.contains('w-12');
+      aside.classList.toggle('w-60', collapsed);
+      aside.classList.toggle('w-12', !collapsed);
+      body.classList.toggle('hidden', !collapsed);
+    }
+
+    function renderSidebarNav() {
+      const rreoEl = document.getElementById('sidebarRreoList');
+      const rgfEl = document.getElementById('sidebarRgfList');
+      const cmpSel = document.getElementById('auditorCompareSelect');
+      if (!rreoEl || !rgfEl) return;
+
+      const mkBtn = rel => {
+        const st = rel.status || rel.status_prontidao || 'sem_msc';
+        const stInfo = formatarStatusProntidao(st);
+        const dot = stInfo.dot;
+        const active = AUDITOR_REL_ID === rel.id ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-900';
+        return `<button onclick="abrirAnexoAuditor('${rel.id}')" class="w-full h-8 text-left px-2.5 rounded-lg flex items-center justify-between gap-2 transition-colors ${active}">
+          <span class="truncate font-mono text-xs">${rel.id}</span>
+          <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dot}" title="${stInfo.label}"></span>
+        </button>`;
+      };
+
+      rreoEl.innerHTML = CENTRAL_RELATORIOS.filter(r => r.documento === 'RREO').map(mkBtn).join('');
+      rgfEl.innerHTML = CENTRAL_RELATORIOS.filter(r => r.documento === 'RGF').map(mkBtn).join('');
+
+      if (cmpSel) {
+        const cur = cmpSel.value;
+        cmpSel.innerHTML = '<option value="">(Desativado)</option>' +
+          CENTRAL_RELATORIOS.map(r => `<option value="${r.id}">${r.id} — ${r.titulo}</option>`).join('');
+        cmpSel.value = cur;
+      }
+    }
+
+    function _popularAuditorPeriodoSelect(relId) {
+      const sel = document.getElementById('auditorPeriodoSelect');
+      if (!sel) return;
+      const isRgf = relId.startsWith('RGF-');
+      const curVal = Number(sel.value || 0);
+      if (isRgf) {
+        sel.innerHTML = [
+          '<option value="1">1º Quadrimestre (Mai/Ano-1 a Abr/Ano)</option>',
+          '<option value="2">2º Quadrimestre (Set/Ano-1 a Ago/Ano)</option>',
+          '<option value="3">3º Quadrimestre (Jan/Ano a Dez/Ano)</option>',
+        ].join('');
+        sel.value = (curVal >= 1 && curVal <= 3) ? String(curVal) : '2';
+      } else {
+        sel.innerHTML = [
+          '<option value="1">1º Bimestre (Jan-Fev)</option>',
+          '<option value="2">2º Bimestre (Jan-Abr)</option>',
+          '<option value="3">3º Bimestre (Jan-Jun)</option>',
+          '<option value="4">4º Bimestre (Jan-Ago)</option>',
+          '<option value="5">5º Bimestre (Jan-Out)</option>',
+          '<option value="6">6º Bimestre (Jan-Dez)</option>',
+        ].join('');
+        sel.value = (curVal >= 1 && curVal <= 6) ? String(curVal) : '5';
+      }
+    }
+
+    async function recarregarAuditorPorSelect() {
+      if (!AUDITOR_REL_ID) return;
+      const exEl = document.getElementById('auditorExercicioSelect');
+      const perEl = document.getElementById('auditorPeriodoSelect');
+      if (exEl) document.getElementById('centralExercicio').value = exEl.value;
+      if (perEl) document.getElementById('centralPeriodo').value = perEl.value;
+      await abrirAnexoAuditor(AUDITOR_REL_ID);
+    }
+
+    async function abrirAnexoAuditor(relId) {
+      AUDITOR_REL_ID = relId;
+      AUDITOR_QUADRO_IDX = 0;
+      switchModule('auditor');
+      renderSidebarNav();
+      _popularAuditorPeriodoSelect(relId);
+      const uf = (document.getElementById('centralUf').value || 'RN').trim().toUpperCase();
+      const exercicio = Number((document.getElementById('auditorExercicioSelect') || document.getElementById('centralExercicio')).value || 2026);
+      const periodo = Number((document.getElementById('auditorPeriodoSelect') || document.getElementById('centralPeriodo')).value || 5);
+      const r = await fetch(`/api/relatorios/${encodeURIComponent(relId)}/preview?uf=${encodeURIComponent(uf)}&exercicio=${exercicio}&periodo=${periodo}`);
+      AUDITOR_PREVIEW = await r.json();
+      renderAuditorView();
+    }
+
+    function switchAuditorTab(tab) {
+      const map = { oficial: 'Oficial', memoria: 'Memoria', import: 'Import', validacao: 'Validacao' };
+      Object.entries(map).forEach(([k, suf]) => {
+        const el = document.getElementById('audTab' + suf);
+        const btn = document.getElementById('audTabBtn' + suf);
+        if (el) el.classList.toggle('hidden', k !== tab);
+        if (btn) btn.className = (k === tab ? 'tab-btn-active' : 'tab-btn-inactive') + ' text-xs font-semibold px-3 py-1.5 rounded-lg transition';
+      });
+    }
+
+    function exportarCsvAuditor() {
+      if (!AUDITOR_REL_ID) return;
+      const uf = (document.getElementById('centralUf').value || 'RN').trim().toUpperCase();
+      const exercicio = Number((document.getElementById('auditorExercicioSelect') || document.getElementById('centralExercicio')).value || 2026);
+      const periodoInput = Number((document.getElementById('auditorPeriodoSelect') || document.getElementById('centralPeriodo')).value || 5);
+      const periodo = AUDITOR_REL_ID.startsWith('RGF-') && periodoInput > 3 ? 2 : periodoInput;
+      window.location.href = `/api/relatorios/${encodeURIComponent(AUDITOR_REL_ID)}/csv?uf=${encodeURIComponent(uf)}&exercicio=${exercicio}&periodo=${periodo}`;
+    }
+
+    function renderAuditorView() {
+      if (!AUDITOR_PREVIEW) return;
+      const p = AUDITOR_PREVIEW;
+      const relMeta = CENTRAL_RELATORIOS.find(r => r.id === p.relatorio_id) || {};
+      document.getElementById('auditorRelId').textContent = p.relatorio_id;
+      document.getElementById('auditorTitulo').textContent = p.titulo || relMeta.titulo || p.relatorio_id;
+      document.getElementById('auditorStatusBadge').textContent = formatarStatusProntidao(relMeta.status || relMeta.status_prontidao || p.modo_usado).label;
+      document.getElementById('auditorBadgeRegra').textContent = p.badge_regra || 'MDF / LRF';
+      document.getElementById('auditorBtnRgf1Detalhado').classList.toggle('hidden', p.relatorio_id !== 'RGF-01');
+
+      const kpisEl = document.getElementById('auditorKpis');
+      kpisEl.innerHTML = (p.kpis || []).map(k => {
+        const valCls = k.tom === 'emerald' ? 'text-emerald-700' : k.tom === 'amber' ? 'text-amber-700' : 'text-slate-900';
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="text-xs font-medium text-slate-500">${k.label}</div>
+            <div class="text-xl font-semibold ${valCls} mt-1.5 font-mono tabular-nums">${k.valor}</div>
+            ${k.subtitulo ? `<div class="text-[11px] text-slate-500 mt-1.5">${k.subtitulo}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const cardsInfEl = document.getElementById('auditorCardsInferiores');
+      cardsInfEl.innerHTML = (p.cards_inferiores || []).map(c => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">${c.titulo}</h4>
+            ${c.subtitulo ? `<p class="text-xs text-slate-500">${c.subtitulo}</p>` : ''}
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${(c.linhas || []).map(l => `
+              <div class="py-1.5 flex items-center justify-between gap-2 ${l.destaque ? 'font-bold text-slate-900' : 'text-slate-700'}">
+                <span>${l.rotulo}</span>
+                <span class="tabular-nums">${l.valor}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const memEl = document.getElementById('auditorMemoriaContainer');
+      const maps = p.mapeamento_linhas || [];
+      memEl.innerHTML = maps.length
+        ? `<table class="min-w-full text-xs divide-y divide-slate-200"><thead class="bg-slate-900 text-white"><tr><th class="px-3 py-2 text-left">Linha</th><th class="px-3 py-2 text-left">Contas MSC</th><th class="px-3 py-2 text-left">Filtros</th><th class="px-3 py-2 text-left">Complementar</th><th class="px-3 py-2 text-left">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${maps.map(m => `<tr><td class="px-3 py-2 font-medium text-slate-800">${m.linha}</td><td class="px-3 py-2 text-slate-600">${m.contas_msc || '—'}</td><td class="px-3 py-2 text-slate-600">${m.filtros || '—'}</td><td class="px-3 py-2 text-slate-600">${m.complementar || '—'}</td><td class="px-3 py-2">${m.status || '—'}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-xs text-slate-500">Sem mapeamento detalhado.</p>';
+
+      document.getElementById('auditorMscStatus').textContent = CENTRAL_MSC
+        ? `MSC Carregada: ${CENTRAL_MSC.ente || CENTRAL_MSC.ibge || 'Ente'} · Anos: ${(CENTRAL_MSC.anos || []).join(', ')}`
+        : 'Nenhuma MSC carregada (exibindo estrutura oficial zerada).';
+
+      const reqEl = document.getElementById('auditorRequisitosBar');
+      const comps = relMeta.complementares || [];
+      reqEl.innerHTML = comps.length
+        ? comps.map(c => `
+            <div class="flex flex-wrap items-center justify-between gap-2 border border-slate-200 rounded-lg p-2.5 bg-slate-50">
+              <span class="font-medium text-slate-700">MSC + Complementares: <strong>${c.nome}</strong> -&gt; fornece ${(c.fornece || []).join(', ')}</span>
+              <input type="file" class="text-[11px]" onchange="uploadComplementarIndividual('${c.doc_id}', this).then(() => abrirAnexoAuditor('${p.relatorio_id}'))" />
+            </div>
+          `).join('')
+        : '<span class="text-slate-600">Base: Só MSC (sem documentos complementares obrigatórios).</span>';
+
+      document.getElementById('auditorAvisosList').innerHTML = (p.avisos || []).length
+        ? p.avisos.map(a => `<div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">${a}</div>`).join('')
+        : '<div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">Nenhum aviso ou inconsistência detectada.</div>';
+
+      const checks = (p.validacao && p.validacao.checks) || [];
+      if (checks.length) {
+        const checksHtml = `
+          <div class="overflow-x-auto border border-slate-200 rounded-lg mb-3">
+            <table class="min-w-full text-xs divide-y divide-slate-200">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Checagem Contábil / Trava Legal</th>
+                  <th class="px-3 py-2 text-center">Status</th>
+                  <th class="px-3 py-2 text-right">Valor / Referência</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                ${checks.map(c => {
+                  const ok = Boolean(c.ok);
+                  const badge = ok
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Verde (OK)</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">Vermelho (Alerta)</span>';
+                  return `<tr><td class="px-3 py-2 font-medium text-slate-800">${c.nome || ''}</td><td class="px-3 py-2 text-center">${badge}</td><td class="px-3 py-2 text-right tabular-nums text-slate-700">${c.valor ?? '—'}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        document.getElementById('auditorAvisosList').insertAdjacentHTML('afterbegin', checksHtml);
+      }
+
+      renderAuditorDownloads();
+      renderAuditorQuadros();
+    }
+
+    function renderAuditorDownloads() {
+      const dl = CENTRAL_DOWNLOADS[AUDITOR_REL_ID] || {};
+      document.getElementById('auditorDownloads').innerHTML =
+        (dl.xlsx ? `<a href="${dl.xlsx}" class="font-semibold text-emerald-700 underline">⬇ .XLSX</a>` : '') +
+        (dl.html ? `<a href="${dl.html}" class="font-semibold text-sky-700 underline">⬇ .HTML</a>` : '');
+    }
+
+    async function gerarNoAuditor() {
+      if (!AUDITOR_REL_ID) return;
+      await gerarRelatorioCentral(AUDITOR_REL_ID);
+      renderAuditorDownloads();
+    }
+
+    function _renderTabelaQuadroHtml(quadro, filtroTexto) {
+      if (!quadro) return '<p class="p-4 text-xs text-slate-500">Nenhum quadro disponível.</p>';
+      const cols = quadro.colunas || [];
+      const f = (filtroTexto || '').toLowerCase();
+      const linhas = (quadro.linhas || []).filter(l => !f || (l.rotulo || '').toLowerCase().includes(f));
+      const ths = cols.map((c, i) => `<th class="px-3 py-2.5 ${i === 0 ? 'text-left sticky-col bg-slate-900' : 'text-right'} whitespace-nowrap font-semibold">${c}</th>`).join('');
+      const trs = linhas.map(l => {
+        const d = l.destaque || '';
+        const cls = d === 'deducao' ? 'bg-emerald-50 text-emerald-950 font-medium' : d === 'total' ? 'bg-slate-100 font-bold text-slate-900' : d === 'grupo' ? 'bg-slate-50 font-semibold text-slate-900' : 'bg-white text-slate-700';
+        const pad = l.nivel === 2 ? 'pl-8' : l.nivel === 1 ? 'pl-5' : 'pl-3';
+        const vals = (l.valores || []).map(v => `<td class="px-3 py-1.5 text-right whitespace-nowrap tabular-nums">${v}</td>`).join('');
+        return `<tr class="border-t border-slate-100 ${cls}"><td class="pr-3 py-1.5 ${pad} text-left sticky-col">${l.rotulo || ''}</td>${vals}</tr>`;
+      }).join('');
+      return `<table class="min-w-full text-xs"><thead class="bg-slate-900 text-white sticky top-0 z-10"><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function renderAuditorQuadros() {
+      if (!AUDITOR_PREVIEW) return;
+      const quadros = AUDITOR_PREVIEW.quadros || [];
+      const tabsEl = document.getElementById('auditorQuadrosTabs');
+      tabsEl.innerHTML = quadros.length > 1 ? quadros.map((q, i) => `
+        <button onclick="AUDITOR_QUADRO_IDX=${i}; renderAuditorQuadros();" class="text-xs font-medium px-2.5 py-1 rounded-md transition-colors ${i === AUDITOR_QUADRO_IDX ? 'bg-white/15 text-white border border-white/20' : 'text-slate-300 hover:bg-white/10'}">${q.titulo || q.id}</button>
+      `).join('') : '';
+      const filtro = document.getElementById('auditorFiltroLinhas').value || '';
+      document.getElementById('auditorTabelaContainer').innerHTML = _renderTabelaQuadroHtml(quadros[AUDITOR_QUADRO_IDX], filtro);
+    }
+
+    async function carregarComparacaoAuditor(relId2) {
+      const panel = document.getElementById('auditorComparePanel');
+      if (!relId2) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const uf = (document.getElementById('centralUf').value || 'RN').trim().toUpperCase();
+      const exercicio = Number((document.getElementById('auditorExercicioSelect') || document.getElementById('centralExercicio')).value || 2026);
+      const periodoInput = Number((document.getElementById('auditorPeriodoSelect') || document.getElementById('centralPeriodo')).value || 5);
+      const periodo = relId2.startsWith('RGF-') && periodoInput > 3 ? 2 : periodoInput;
+      const r = await fetch(`/api/relatorios/${encodeURIComponent(relId2)}/preview?uf=${encodeURIComponent(uf)}&exercicio=${exercicio}&periodo=${periodo}`);
+      const p2 = await r.json();
+      panel.classList.remove('hidden');
+      document.getElementById('auditorCompareTitle').textContent = `${p2.relatorio_id} — ${p2.titulo || ''}`;
+      const filtro = document.getElementById('auditorFiltroLinhas').value || '';
+      document.getElementById('auditorCompareContainer').innerHTML = _renderTabelaQuadroHtml((p2.quadros || [])[0], filtro);
+    }
+
+    function exportarStnAuditor(formato) {
+      if (!AUDITOR_REL_ID) return;
+      const uf = (document.getElementById('centralUf').value || 'RN').trim().toUpperCase();
+      const exercicio = Number((document.getElementById('auditorExercicioSelect') || document.getElementById('centralExercicio')).value || 2026);
+      const periodoInput = Number((document.getElementById('auditorPeriodoSelect') || document.getElementById('centralPeriodo')).value || 5);
+      const periodo = AUDITOR_REL_ID.startsWith('RGF-') && periodoInput > 3 ? 2 : periodoInput;
+      window.location.href = `/api/exportar/siconfi/anexo/${encodeURIComponent(AUDITOR_REL_ID)}?uf=${encodeURIComponent(uf)}&exercicio=${exercicio}&periodo=${periodo}&formato=${encodeURIComponent(formato)}`;
+    }
+
+    function _atualizarPeriodosExportStn() {
+      const tipo = document.getElementById('stnTipo').value;
+      const sel = document.getElementById('stnPeriodo');
+      if (tipo === 'RGF') {
+        sel.innerHTML = [
+          '<option value="1">1º Quadrimestre</option>',
+          '<option value="2" selected>2º Quadrimestre</option>',
+          '<option value="3">3º Quadrimestre</option>',
+        ].join('');
+      } else {
+        sel.innerHTML = [
+          '<option value="1">1º Bimestre</option>',
+          '<option value="2">2º Bimestre</option>',
+          '<option value="3">3º Bimestre</option>',
+          '<option value="4">4º Bimestre</option>',
+          '<option value="5" selected>5º Bimestre</option>',
+          '<option value="6">6º Bimestre</option>',
+        ].join('');
+      }
+    }
+
+    function renderExportStnAnexos() {
+      const tipo = document.getElementById('stnTipo').value;
+      const grid = document.getElementById('stnAnexosGrid');
+      const lista = CENTRAL_RELATORIOS.filter(r => r.documento === tipo);
+      grid.innerHTML = lista.map(rel => {
+        const stInfo = formatarStatusProntidao(rel.status || rel.status_prontidao || 'sem_msc');
+        return `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer transition-colors">
+            <input type="checkbox" class="stn-anexo-check" value="${rel.id}" checked />
+            <span class="font-mono text-xs font-medium text-slate-900 shrink-0">${rel.id}</span>
+            <span class="text-xs text-slate-600 truncate flex-1">${rel.titulo}</span>
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${stInfo.dot}" title="${stInfo.label}"></span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function marcarTodosExportStn(checked) {
+      document.querySelectorAll('.stn-anexo-check').forEach(cb => { cb.checked = checked; });
+    }
+
+    async function gerarPacoteStn() {
+      const btn = document.getElementById('btnGerarPacoteStn');
+      const anexos = Array.from(document.querySelectorAll('.stn-anexo-check:checked')).map(cb => cb.value);
+      if (!anexos.length) {
+        alert('Selecione ao menos um anexo para exportar.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Gerando...';
+      try {
+        const payload = {
+          tipo: document.getElementById('stnTipo').value,
+          exercicio: Number(document.getElementById('stnExercicio').value || 2026),
+          periodo: Number(document.getElementById('stnPeriodo').value || 5),
+          uf: (document.getElementById('stnUf').value || 'RN').trim().toUpperCase(),
+          poder: document.getElementById('stnPoder').value || 'E - Executivo',
+          formato: document.getElementById('stnFormato').value || 'zip',
+          anexos,
+        };
+        const r = await fetch('/api/exportar/siconfi/pacote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.erro || 'Erro ao gerar pacote STN');
+        const box = document.getElementById('stnResultadoBox');
+        box.classList.remove('hidden');
+        document.getElementById('stnResultadoResumo').textContent = `${data.arquivo} · ${(data.anexos_incluidos || []).length} anexo(s) incluído(s)`;
+        const link = document.getElementById('stnDownloadLink');
+        link.href = data.download_url;
+        link.textContent = `Baixar ${data.arquivo}`;
+        const man = data.manifesto;
+        document.getElementById('stnManifestoLista').innerHTML = man && man.arquivos
+          ? man.arquivos.map(a => `<div>${a.arquivo} · ${a.tamanho_bytes} bytes · sha256:${a.sha256.slice(0, 16)}...</div>`).join('')
+          : `<div>Planilha consolidada pronta para download: ${data.arquivo}</div>`;
+        showToast(`Arquivo ${data.arquivo} gerado com sucesso.`);
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Gerar arquivo STN / SICONFI';
+      }
+    }
+
+    carregarCentralRelatorios();
     carregarEstadoRgf1();
   </script>
 </body>

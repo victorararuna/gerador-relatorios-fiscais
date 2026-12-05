@@ -810,7 +810,7 @@ class EstadoRgfAnexo1:
             set_m(i, 245, sum_range(i, 246, 249))
             set_m(i, 250, get_m(i, 251))
             set_m(i, 6, get_m(i, 7) + get_m(i, 181) + get_m(i, 245) + get_m(i, 250))
-            set_m(i, 5, get_m(i, 8) + sum_range(i, 103, 163) + sum_range(i, 183, 201) + sum_range(i, 210, 227))
+            set_m(i, 5, get_m(i, 8) + sum_range(i, 103, 163) + sum_range(i, 183, 202) + sum_range(i, 210, 227))
             set_m(i, 4, get_m(i, 5) - get_m(i, 6))
 
             set_m(i, 253, get_m(i, 254) - sum_range(i, 255, 261))
